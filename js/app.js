@@ -1,0 +1,93 @@
+/* ============================================================
+   Startsiden, banevalget, voksenhjørnet og oppdatering
+   ============================================================ */
+
+const VERSJON = 1;      // økes med én i hver commit, og vises i «For voksne»
+
+const T = { klart: [], stille: false }; try { Object.assign(T, JSON.parse(localStorage.getItem("baesjespillet") || "{}")); if (!Array.isArray(T.klart)) T.klart = []; } catch { }
+const lagre = () => { try { localStorage.setItem("baesjespillet", JSON.stringify(T)); } catch { } };
+const vis = side => { document.body.dataset.side = side; for (const s of document.querySelectorAll(".side")) s.inert = s.id !== side; };
+
+/* ---------- Tegninger på knappene ---------- */
+const MAIS = '<path d="M50 10c22 0 32 16 30 36-2 24-16 44-30 44S22 70 20 46C18 26 28 10 50 10z" fill="#ffc928" stroke="#33251f" stroke-width="4"/><path d="M36 72c4 12 10 18 14 18s10-6 14-18c-8 6-20 6-28 0z" fill="#fff3b5"/>';
+const TEGN = {
+  hjem: '<path d="M50 12 14 42h8v44h56V42h8z" fill="#fffaf2"/><path d="M42 86V56h16v30z" fill="#a98bd8"/><path d="M50 50c-3-4-8-5-8-9 0-5 6-5 8-1 2-4 8-4 8 1 0 4-5 5-8 9z" fill="#a98bd8"/>',
+  v: '<path d="M60 20 26 50l34 30z" fill="#fffaf2" stroke="#fffaf2" stroke-width="10" stroke-linejoin="round"/>', h: '<path d="M40 20l34 30-34 30z" fill="#fffaf2" stroke="#fffaf2" stroke-width="10" stroke-linejoin="round"/>',
+  hopp: '<path d="M50 10 24 40h15v18h22V40h15z" fill="#fffaf2" stroke="#fffaf2" stroke-width="7" stroke-linejoin="round"/><g fill="#e4f27a"><circle cx="34" cy="78" r="11"/><circle cx="52" cy="82" r="13"/><circle cx="68" cy="76" r="9"/></g>',
+  igjen: '<path d="M76 34A32 32 0 1 0 82 56" fill="none" stroke="#fffaf2" stroke-width="11" stroke-linecap="round"/><path d="M84 14v28H56z" fill="#fffaf2" stroke="#fffaf2" stroke-width="5" stroke-linejoin="round"/>',
+  lyd: '<path d="M14 38h16l22-18v60L30 62H14z" fill="#fffaf2"/><path d="M66 36q12 14 0 28M80 26q22 24 0 48" fill="none" stroke="#fffaf2" stroke-width="8" stroke-linecap="round"/>',
+  stille: '<path d="M14 38h16l22-18v60L30 62H14z" fill="#fffaf2"/><path d="M66 38l24 24M90 38 66 62" fill="none" stroke="#fffaf2" stroke-width="9" stroke-linecap="round"/>',
+};
+const svg = d => `<svg viewBox="0 0 100 100" aria-hidden="true">${d}</svg>`;
+for (const el of document.querySelectorAll("[data-tegn]")) el.innerHTML = svg(TEGN[el.dataset.tegn]);
+const femMais = () => Array.from({ length: 5 }, () => `<span class="korn">${svg(MAIS)}</span>`).join("");
+$("#teller").innerHTML = femMais();
+
+/* ---------- Startsiden ---------- */
+let nyVersjon = false;
+function hjem() { if (nyVersjon) return location.reload(); Spill.stopp(); vis("hjem"); }
+function visLyd() { Lyd.settAv(T.stille); const k = $("#lydknapp"); k.innerHTML = svg(TEGN[T.stille ? "stille" : "lyd"]); k.setAttribute("aria-label", T.stille ? "Slå på lyden" : "Slå av lyden"); }
+$("#lydknapp").addEventListener("click", () => { T.stille = !T.stille; lagre(); Lyd.start(); visLyd(); Lyd.promp(.3); });
+$("#dor-bane").addEventListener("click", () => { Lyd.start(); Lyd.promp(.4); kart(); });
+/* Døra til den åpne verdenen: verdenen er ikke laget ennå, så her kommer det bare en promp ut */
+$("#dor-verden").addEventListener("click", e => {
+  Lyd.start(); Lyd.promp(.7, .75); const d = e.currentTarget; for (let i = 0; i < 6; i++) { const s = document.createElement("i"); s.className = "damp"; s.style.cssText = `--dx:${Math.random() * 160 - 50}px;--dy:${-60 - Math.random() * 150}px;--f:${i * .05}s;--st:${.7 + Math.random() * .8}`; s.addEventListener("animationend", () => s.remove()); d.append(s); }
+});
+
+/* ---------- Banevalget: fire runde vinduer inn til banene ---------- */
+const UTSNITT = [[640, 215, 640], [1000, 230, 470], [830, 190, 640], [1420, 230, 480]];
+let klar = false;
+function kart() {
+  if (!klar) return; Spill.stopp(); const neste = BANER.findIndex((_, i) => T.klart[i] == null);
+  $("#vinduer").innerHTML = BANER.map((_, i) => `<button class="vindu${i === neste ? " neste" : ""}" aria-label="Bane ${i + 1}"><canvas width="520" height="520"></canvas><span class="merke">${T.klart[i] == null ? "" : femMais()}</span></button>`).join("");
+  document.querySelectorAll(".vindu").forEach((el, i) => {
+    const c = el.querySelector("canvas").getContext("2d"), v = new Verden(BANER[i]()), [K, hx, hy] = UTSNITT[i], s = 520 / 600; v.fase = "spill"; v.t = 1 + i; v.h.x = K + hx; v.h.y = hy; v.h.paa = v.verden === "hav" ? null : v.flater[0]; if (v.verden === "jord") { v.h.paa = null; v.h.y = hy - 120; }
+    c.setTransform(s, 0, 0, s, 0, -190 * s); tegnVerden(c, v, K, { b: 600, h: 820, s });
+    if (T.klart[i] != null) el.querySelectorAll(".korn").forEach((k, j) => k.style.setProperty("--fyll", Math.max(0, Math.min(1, T.klart[i] * 5 - j))));
+    el.addEventListener("click", () => { Lyd.start(); Lyd.plopp(260 + i * 60); spill(i); });
+  }); vis("kart");
+}
+function spill(i) { vis("spill"); Spill.start(i); }
+
+/* ---------- Banen er klart ---------- */
+function ferdig() {
+  Spill.stopp(); const v = Spill.v, andel = v.maisTatt / v.maisAlle; T.klart[Spill.nr] = Math.max(T.klart[Spill.nr] || 0, andel); lagre(); Lyd.jubel();
+  $("#ferdigkorn").innerHTML = femMais(); document.querySelectorAll("#ferdigkorn .korn").forEach((k, j) => { k.style.setProperty("--fyll", Math.max(0, Math.min(1, andel * 5 - j))); k.style.setProperty("--i", j); });
+  $("#ferdig").hidden = false;
+  setTimeout(() => { if (!$("#ferdig").hidden) $("#videre").focus({ preventScroll: true }); }, 1200);      // venter, så den som fortsatt holder mellomrom inne, ikke hopper rett videre
+}
+$("#videre").addEventListener("click", () => { Lyd.plopp(400); Spill.nr + 1 < BANER.length ? spill(Spill.nr + 1) : kart(); });
+$("#igjen").addEventListener("click", () => { Lyd.plopp(300); spill(Spill.nr); });
+document.querySelectorAll(".tilkart").forEach(el => el.addEventListener("click", () => { Lyd.start(); Lyd.plopp(240); kart(); }));
+document.querySelectorAll(".tilhjem").forEach(el => el.addEventListener("click", () => { Lyd.start(); Lyd.plopp(240); hjem(); }));
+
+/* ---------- For voksne: holdes inne i to sekunder ---------- */
+{
+  const k = $("#voksenknapp"); let klokke; const slipp = () => { clearTimeout(klokke); k.classList.remove("holder"); }, hold = () => { slipp(); void k.offsetWidth; k.classList.add("holder"); klokke = setTimeout(() => { slipp(); apneVoksen(); }, 2000); };
+  k.addEventListener("pointerdown", hold); for (const n of ["pointerup", "pointerleave", "pointercancel", "blur"]) k.addEventListener(n, slipp);
+  k.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) hold(); }); k.addEventListener("keyup", slipp);
+}
+function apneVoksen() {
+  const sw = navigator.serviceWorker?.controller; $("#versjon").textContent = `Du har versjon ${VERSJON}.`; $("#hent").hidden = !sw; $("#nullstill").textContent = "Nullstill banene"; vis("voksen");
+}
+let sikker = 0;
+$("#nullstill").addEventListener("click", e => { if (Date.now() - sikker > 4000) { sikker = Date.now(); e.target.textContent = "Trykk en gang til for å nullstille"; setTimeout(() => { e.target.textContent = "Nullstill banene"; }, 4000); return; } sikker = 0; T.klart = []; lagre(); e.target.textContent = "Banene er nullstilt"; });
+$("#hent").addEventListener("click", () => { $("#hent").disabled = true; $("#versjon").textContent = "Ser etter ny versjon …"; navigator.serviceWorker.controller.postMessage("hent"); });
+
+/* ---------- I gang ---------- */
+document.addEventListener("contextmenu", e => e.preventDefault()); document.addEventListener("gesturestart", e => e.preventDefault()); document.addEventListener("dblclick", e => e.preventDefault());
+document.addEventListener("visibilitychange", () => { if (document.hidden) { Spill.slipp(); Lyd.ctx?.suspend(); } else { Lyd.ctx?.resume(); Spill.sist = 0; } });
+visLyd(); Spill.storrelse(); vis("hjem"); hentArk().then(() => { klar = true; document.body.classList.add("klar"); });
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  const sw = navigator.serviceWorker, forst = !sw.controller, ny = () => { nyVersjon = true; if (document.body.dataset.side === "hjem") location.reload(); };      // tas i bruk med en gang på startsiden, ellers når barnet går tilbake dit
+  sw.register("sw.js");
+  sw.addEventListener("message", e => {
+    if (e.data === "ny versjon") return ny();
+    $("#hent").disabled = false; if (e.data === "hentet ny") { nyVersjon = true; $("#versjon").textContent = "Ny versjon er hentet. Trykk Ferdig for å ta den i bruk."; }
+    if (e.data === "har siste") $("#versjon").textContent = `Du har siste versjon, nummer ${VERSJON}.`; if (e.data === "fikk ikke hentet") $("#versjon").textContent = "Fikk ikke hentet ny versjon. Sjekk at du har nett, og prøv igjen.";
+  });
+  sw.addEventListener("controllerchange", () => { if (!forst) ny(); });
+  /* iPaden lar appen ligge åpen i bakgrunnen, så den ser også etter ny versjon når den hentes fram, og hvert kvarter mens den er framme */
+  let sist = Date.now(); const se = minst => { if (document.hidden || nyVersjon || Date.now() - sist < minst) return; sist = Date.now(); sw.controller?.postMessage("se"); sw.ready.then(r => r.update()).catch(() => { }); };
+  document.addEventListener("visibilitychange", () => se(3e4)); setInterval(() => se(9e5), 6e4);
+}

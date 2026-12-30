@@ -1,0 +1,61 @@
+:root { --blekk: #33251f; --papir: #fcf8ee; --lilla: #b592ee; --blaa: #4b8fe0; --gul: #f2bd2b; --u: 1px; --venstre: max(20px, env(safe-area-inset-left)); --hoyre: max(20px, env(safe-area-inset-right)); --topp: max(18px, env(safe-area-inset-top)); --bunn: max(20px, env(safe-area-inset-bottom)); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--papir); color: var(--blekk); font-family: ui-rounded, "Segoe UI", system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+button { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 5px solid var(--gul); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.side { position: fixed; inset: 0; overflow: hidden; visibility: hidden; opacity: 0; transition: opacity .25s, visibility 0s .25s; }
+body[data-side="hjem"] #hjem, body[data-side="kart"] #kart, body[data-side="spill"] #spill, body[data-side="voksen"] #voksen { visibility: visible; opacity: 1; transition: opacity .25s; }
+
+/* Runde knapper: leire med blekkstrek, som resten av spillet */
+.rund { width: calc(112 * var(--u)); height: calc(112 * var(--u)); min-width: 58px; min-height: 58px; display: grid; place-items: center; border: max(3px, calc(4 * var(--u))) solid var(--blekk); border-radius: 49% 51% 47% 53% / 52% 47% 53% 48%; background: var(--lilla); box-shadow: inset 6px 8px 11px rgb(255 255 255 / .45), inset -7px -10px 14px rgb(70 20 40 / .28), 4px 6px 7px rgb(74 47 28 / .3); transition: transform .08s; touch-action: none; }
+.rund svg { width: 60%; height: 60%; pointer-events: none; }
+.rund:active, .rund.nede { transform: scale(.9); filter: brightness(1.1); }
+.hjemknapp { position: absolute; z-index: 5; left: var(--venstre); top: var(--topp); width: calc(84 * var(--u)); height: calc(84 * var(--u)); }
+
+/* ---------- Startsiden: bildet dekker hele skjermen, og dørene følger med ---------- */
+#flate { --b: max(100vw, 143.9vh); --h: calc(var(--b) * .695); position: absolute; left: calc((100vw - var(--b)) / 2); top: calc((100vh - var(--h)) * .62); width: var(--b); height: var(--h); }
+@media (max-aspect-ratio: 11/10) { #flate { --b: 100vw; } #hjem { background: linear-gradient(#fcf8ee 50%, #aab465 50%); } }
+#flate img { width: 100%; height: 100%; display: block; }
+#dor-verden, #dor-bane { position: absolute; border-radius: 24px; }
+#dor-verden { left: 0; top: 17%; width: 31%; height: 62%; } #dor-bane { left: 69%; top: 19%; width: 31%; height: 60%; }
+#dor-bane::after { content: ""; position: absolute; left: 30%; top: 42%; width: 32%; aspect-ratio: 1; border-radius: 50%; border: 6px solid #fff; opacity: 0; animation: ring 3.2s infinite 1.5s; }
+@keyframes ring { 0% { opacity: 0; transform: scale(.5); } 12% { opacity: .9; } 40%, 100% { opacity: 0; transform: scale(1.7); } }
+.damp { position: absolute; left: 48%; top: 58%; width: 60px; height: 50px; border: 4px solid var(--blekk); border-radius: 52% 48% 55% 45% / 60% 55% 45% 40%; background: #d3e079; animation: damp 1.1s var(--f) both ease-out; pointer-events: none; }
+@keyframes damp { from { opacity: 0; transform: scale(.2); } 20% { opacity: 1; } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(var(--st)) rotate(70deg); } }
+#lydknapp { position: absolute; right: var(--hoyre); top: var(--topp); width: calc(76 * var(--u)); height: calc(76 * var(--u)); }
+#voksenknapp { position: absolute; left: 50%; bottom: var(--bunn); transform: translateX(-50%); padding: 9px 20px; border-radius: 30px; color: #fffaf2; background: linear-gradient(#7d9a3a, #7d9a3a) no-repeat left / 0 100% rgb(51 37 31 / .72); font-size: 15px; font-weight: 700; line-height: 1.15; touch-action: none; }
+#voksenknapp small { display: block; font-size: 12px; font-weight: 500; } #voksenknapp.holder { background-size: 100% 100%; transition: background-size 2s linear; }
+
+/* ---------- Banevalget ---------- */
+#kart { background: url(bilder/jord_naer.webp) center top / auto 115vh repeat-x, url(bilder/jord_fjern.webp) center -4vh / auto 46vh repeat-x, #fcf8ee; }
+#vinduer { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(2, auto); place-content: center; gap: 3.5vmin 7vmin; }
+.vindu { position: relative; width: min(43vh, 40vw); aspect-ratio: 1; transition: transform .12s; } .vindu:active { transform: scale(.95); }
+.vindu canvas { width: 100%; height: 100%; display: block; border: max(6px, 1.3vmin) solid #fffaf2; outline: max(3px, .55vmin) solid var(--blekk); border-radius: 50%; box-shadow: 0 0 0 max(3px, .55vmin) var(--blekk), 5px 9px 12px 4px rgb(74 47 28 / .4); }
+.vindu.neste { animation: vink 1.8s infinite ease-in-out; } @keyframes vink { 50% { transform: scale(1.05) rotate(1.2deg); } }
+.merke { position: absolute; left: 50%; bottom: -1.5vmin; transform: translateX(-50%); display: flex; } .merke:not(:empty) { padding: .8vmin 1.4vmin; border: max(3px, .5vmin) solid var(--blekk); border-radius: 30px; background: #fffdf7; } .merke .korn { width: 4.4vmin; height: 4.4vmin; }
+
+/* ---------- Maiskorn som fylles ---------- */
+.korn { --fyll: 0; position: relative; display: block; } .korn svg { position: absolute; inset: 0; width: 100%; height: 100%; clip-path: inset(calc((1 - var(--fyll)) * 100%) 0 0 0); transition: clip-path .3s; }
+.korn::before { content: ""; position: absolute; inset: 10% 20%; border-radius: 48% 48% 50% 50% / 42% 42% 58% 58%; background: rgb(51 37 31 / .16); }
+.korn.full { animation: hopp .5s; } @keyframes hopp { 40% { transform: scale(1.5) rotate(-12deg); } }
+.korntavle { display: flex; gap: calc(6 * var(--u)); padding: calc(8 * var(--u)) calc(16 * var(--u)); border: max(3px, calc(4 * var(--u))) solid var(--blekk); border-radius: 38px 44px 36px 46px; background: #fffdf7; box-shadow: 4px 6px 7px rgb(74 47 28 / .26); }
+.korntavle .korn { width: calc(50 * var(--u)); height: calc(50 * var(--u)); }
+
+/* ---------- Spillet ---------- */
+#spill { touch-action: none; } #lerret { position: absolute; inset: 0; width: 100%; height: 100%; }
+#teller { position: absolute; left: 50%; top: var(--topp); transform: translateX(-50%); pointer-events: none; }
+#styring { position: absolute; inset: auto 0 0; height: 0; } #styring button { position: absolute; bottom: var(--bunn); }
+#knapp-v { left: var(--venstre); } #knapp-h { left: calc(var(--venstre) + max(74px, 134 * var(--u))); }
+#knapp-hopp { right: var(--hoyre); width: calc(146 * var(--u)); height: calc(146 * var(--u)); min-width: 76px; min-height: 76px; background: var(--blaa); }
+#styring button::before { content: ""; position: absolute; inset: -14px; border-radius: 40%; }
+#ferdig { position: absolute; inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; gap: calc(44 * var(--u)); background: rgb(252 248 238 / .55); animation: inn .3s; } @keyframes inn { from { opacity: 0; } }
+#ferdig .korn { width: calc(104 * var(--u)); height: calc(104 * var(--u)); animation: sprett .5s calc(.15s + var(--i) * .14s) both; } @keyframes sprett { from { transform: scale(0); } 60% { transform: scale(1.3) rotate(8deg); } }
+.valg { display: flex; align-items: center; gap: calc(34 * var(--u)); } #videre { width: calc(176 * var(--u)); height: calc(176 * var(--u)); background: #7fae3f; animation: vink 1.5s infinite ease-in-out; }
+
+/* ---------- For voksne ---------- */
+#voksen { overflow: auto; background: var(--papir); } #voksenflate { max-width: 640px; margin: 0 auto; padding: calc(var(--topp) + 10px) 24px 40px; font-size: 17px; line-height: 1.5; }
+#voksen header { display: flex; justify-content: space-between; align-items: center; } #voksen h1 { font-size: 30px; margin: 0; } #voksen h2 { font-size: 20px; margin: 30px 0 4px; } #voksen p { margin: 0 0 10px; }
+#voksen button { min-height: 48px; padding: 0 20px; border: 3px solid var(--blekk); border-radius: 26px; background: #fffdf7; font-weight: 700; } #voksen button:disabled { opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .vindu.neste, #videre, #dor-bane::after { animation: none; } }
+#spill:has(#ferdig:not([hidden])) :is(#styring, #teller, .hjemknapp) { visibility: hidden; }
