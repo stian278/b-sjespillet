@@ -15,7 +15,7 @@ for(;;){const y=Atomics.add(rad,0,1);if(y>=h)return;for(let x=0;x<w;x++){const X
  // fargen ligger litt forskjøvet fra streken, slik vannfarge gjør
  const fx=Math.round((per(X=>st0(X/46,Y/46))-.5)*mx(1,5,b)*k),fy=Math.round((per(X=>st0(X/46+50,Y/46))-.5)*mx(1,5,b)*k);let cx=Math.max(0,Math.min(w-1,x+fx)),cy=Math.max(0,Math.min(h-1,y+fy)),q=cy*w+cx;if((id[q]>>5)!=(id[p]>>5))q=p;
  const korn=hs(x,y)*.5+st0(x/(1.5*k),y/(1.5*k))*.5,flekk=per(X=>fbm0(X/62+(id[q]>>5)*3.7,Y/62)),fin=per(X=>fbm0(X/17,Y/17));let c;
- const tom=!id[q];if(tom)c=him?[0,1,2].map(i=>mx(P[i],him[1][i],Y/820)):BL.slice();
+ const tom=!id[q];if(tom)c=him?[0,1,2].map(i=>mx((him[2]||P)[i],him[1][i],Y/820)):BL.slice();
  else{const a=q*9,l=lg[q],nx=B[a+3],ny=B[a+4],L=B[a+6],ao=B[a+7],sp=B[a+8];
   // pigment: tykkere og tynnere vask, korn i papiret, mørk tørkekant
   let kant=0;const R=Math.round(5*k);for(const[i,j]of[[R,0],[-R,0],[0,R],[0,-R]]){const u=cx+i,v=cy+j;if(u<0||v<0||u>=w||v>=h)continue;if(id[v*w+u]!=id[q])kant=1}

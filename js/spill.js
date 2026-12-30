@@ -9,7 +9,7 @@ const Spill = {
     if (l.width !== Math.round(b * d) || l.height !== Math.round(h * d)) { l.width = Math.round(b * d); l.height = Math.round(h * d); } document.documentElement.style.setProperty("--u", s + "px"); if (this.v && !this.gaar) this.tegn();
   },
   start(nr) {
-    this.nr = nr; this.v = new Verden(BANER[nr]()); this.K = 0; this.korn = []; this.fulle = 0; this.slipp(); this.teller(); $("#ferdig").hidden = true; this.gaar = true; this.sist = 0; this.rest = 0; this.storrelse(); const o = ++this.okt; requestAnimationFrame(t => this.bilde(t, o));
+    this.nr = nr; this.v = new Verden(BANER[nr].lag()); this.K = 0; this.korn = []; this.fulle = 0; this.slipp(); this.teller(); $("#ferdig").hidden = true; this.gaar = true; this.sist = 0; this.rest = 0; this.storrelse(); const o = ++this.okt; requestAnimationFrame(t => this.bilde(t, o));
   },
   stopp() { this.gaar = false; this.slipp(); },
   slipp() { Object.assign(this.inn, { v: false, h: false, hopp: false }); fingre.clear(); taster.clear(); for (const k of document.querySelectorAll("#styring button")) k.classList.remove("nede"); },
@@ -32,6 +32,8 @@ const Spill = {
     else if (hva === "svom") { Lyd.svom(); this.strø("boble_liten", x, y, 3, { fart: 60, opp: 60, g: -120, s: .6, liv: .8 }); }
     else if (hva === "sprett") { Lyd.sprett(); this.strø("damp", x, y + 10, 7, { fart: 170, opp: 0, s: 1, ds: .6 }); }
     else if (hva === "klem") { Lyd.klem(); this.strø(sky, x, y, 7, { fart: 190, opp: 40, s: .9, ds: .5 }); }
+    else if (hva === "plask" && this.v.verden === "luft") { Lyd.fall(); this.strø("damp", x, y, 9, { fart: 200, opp: 120, g: 200, s: 1.1, ds: .4, liv: .9 }); }
+    else if (hva === "vind") { hav ? Lyd.svom() : Lyd.vind(); }
     else if (hva === "plask") { Lyd.plask(); this.strø("boble_liten", x, y, 12, { fart: 230, opp: 260, g: 900, s: .9, liv: .9 }); }
     else if (hva === "sprekk") { Lyd.sprekk(); this.strø("boble_liten", x, y, 7, { fart: 200, opp: 0, s: .6, liv: .4 }); }
     else if (hva === "latter") { Lyd.full(); this.strø("mais", x, y, 6, { fart: 220, opp: 160, g: 500, s: .8, liv: .9 }); }

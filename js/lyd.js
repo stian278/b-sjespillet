@@ -20,6 +20,8 @@ const Lyd = {
   sprett() { this.promp(.5, 1.25); this.tone(200, 760, .35, { styrke: .25 }); }, svom() { this.plopp(420 + Math.random() * 160); this.sus(500, 900, .18, { styrke: .1 }); },
   klem() { this.tone(500, 90, .16, { type: "square", styrke: .12 }); this.promp(.22, 1.7, .04); }, au() { this.tone(620, 300, .13, { type: "triangle", styrke: .3 }); this.tone(520, 240, .18, { type: "triangle", styrke: .3, om: .14 }); },
   plask() { this.sus(1600, 380, .5, { styrke: .5, q: .6 }); this.plopp(180, .12); this.plopp(260, .3); }, sprekk() { this.tone(900, 1900, .07, { styrke: .3 }); this.sus(3000, 1500, .06, { styrke: .2 }); },
+  fall() { this.tone(900, 170, .55, { type: "triangle", styrke: .28 }); this.sus(700, 300, .3, { styrke: .25, om: .45 }); }, maake() { [0, .13, .26].forEach((o, i) => this.tone(1250 - i * 110, 820 - i * 60, .12, { type: "square", styrke: .07, om: o })); }, vind() { this.promp(1.1, .7); this.sus(300, 1100, 1, { styrke: .2, q: .6 }); },
+  dunk() { [0, .16].forEach(o => { this.tone(170, 90, .1, { styrke: .4, om: o }); this.sus(900, 400, .05, { styrke: .2, om: o }); }); },
   skyll() { this.sus(420, 1500, .5, { styrke: .45, q: .7 }); this.sus(1500, 260, 1.5, { styrke: .5, q: .8, om: .45 }); [0, .16, .3, .42].forEach((o, i) => this.plopp(200 - i * 22, 1.5 + o)); },
   jubel() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => this.tone(f, f, .24, { type: "triangle", styrke: .3, om: i * .12 })); this.promp(.7, .8, .85); },
 };

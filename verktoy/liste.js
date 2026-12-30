@@ -1,7 +1,7 @@
 // Alle bildene spillet bruker. b og h er størrelsen i spillet, og ax, ay er punktet figuren står på.
 // skala gir mindre skarpe bakgrunner, og periode gjør at bildet kan gjentas bortover.
 // midt er punktet bildet snus rundt, når det ikke er ankerpunktet.
-const helt=require('./helt'),{ku,el,ka,bo,ri,sy,O,rn,mais,basill,do_,utedo,frø}=require('./former');const L=module.exports={};
+const helt=require('./helt'),{ku,el,ka,bo,ri,sy,O,rn,oyne,mais,basill,do_,utedo,frø}=require('./former');const L=module.exports={};
 const GR='#93a648',GR2='#7f9f3f',JO='#a8713f',JO2='#8a5631',STEIN='#b7aca0',ROSA='#d98aa6',LILLA='#8d73b8',ROD='#cf4a3c',VANN='#7fc4dc',S=Math.sin,TAU=Math.PI*2;
 const kj=(f,r,punkt,r2=r)=>punkt.slice(1).map((p,i)=>{const n=punkt.length-1;return ka(f,punkt[i],p,r+(r2-r)*i/n,r+(r2-r)*(i+1)/n,{k:.02})});
 
@@ -45,6 +45,15 @@ P('mark_s',4,.8,270,BRUN,GR,1,1);P('mark_m',7,.8,270,BRUN,GR,1,1);P('mark_l',11,
 P('rev_s',3,.55,130,REV,'#a9bf6a');P('rev_m',5,.6,140,REV,'#a9bf6a');P('rev_l',7,1.25,270,REV,'#a9bf6a',0,0);
 T('rull',230,150,115,42,()=>{const h=1.45;return O([0,-.48,0],h+.8,[sy('#fbf8f1',[0,0,0],0,.46,h,.06),sy('#b98a58',[-h+.02,0,0],0,.2,.06,.02),ri('#e6dccb',[-h*.3,0,0],0,.46,.012),ri('#e6dccb',[h*.35,0,0],0,.46,.012),bo('#fbf8f1',[h*.55,-.5,-.42],[.42,.36,.03],.02)],{ry:-.18})});
 
+// Skyer å gå på, flyvende dolokk og måker
+const skyflate=(w)=>{const p=[],n=Math.round(w/.85);for(let i=0;i<n;i++){const r=rn(.4,.5);p.push(el(i%2?'#ffffff':'#f3f7f8',[-w/2+.55+i*(w-1.1)/(n-1),.04-r,.1],[.72,r,.8],{k:.12}))}const m=n-1;for(let i=0;i<m;i++){const u=(i+.5)/m,h=Math.sin(u*Math.PI);p.push(el(i%2?'#dbe7ee':'#e9f0f4',[-w/2+.95+i*(w-1.9)/(m-1),-.52-h*.14,-.3],[.6*rn(.95,1.15),.32+h*.12,.6],{k:.1}))}return O([0,0,0],w/2+1,p)};
+for(const[n,w]of[['luft_s',4],['luft_m',6.5],['luft_l',10]])T(n,w*64+40,130,w*32+20,40,()=>skyflate(w),{vipp:.2,bulk:.35,spor:0});
+for(let i=0;i<3;i++){const v=(i-1)*.5;T('dofly'+i,330,190,165,85,()=>{const p=[el('#fbfaff',[0,-.62,0],[.85,.55,.62],{k:.12}),el('#efeaf5',[0,-.2,0],[1.36,.2,.8],{k:.05}),el('#ffcb38',[0,-.1,-.03],[1.28,.13,.78],{k:.03,kc:1})];
+ for(const s of[-1,1])for(let j=0;j<3;j++){const a=v+.35-j*.33,l=.62-j*.08;p.push(el(j%2?'#e6edf2':'#fffdf8',[s*(1.15+Math.cos(a)*l),-.32+Math.sin(a)*l,.12+j*.05],[l,.16,.1],{rz:s*a,k:.03}))}
+ oyne(p,[-.24,.26],-.52,-.62,.19,[.12,.1]);p.push(...kj('#5a2f1c',.022,[[-.2,-.82,-.6],[-.1,-.89,-.6],[0,-.91,-.6],[.1,-.89,-.6],[.2,-.82,-.6]]));return O([0,0,0],2.6,p)})
+ T('fugl'+i,210,170,105,85,()=>{const p=[el('#fbf8f1',[.05,0,0],[.62,.4,.38],{k:.08}),ku('#fbf8f1',[-.56,.34,-.05],.31,{k:.12}),el('#c3ced6',[.72,.1,0],[.34,.12,.2],{rz:.25,k:.05}),ka('#f0a03a',[-.8,.3,-.14],[-1.16,.2,-.16],.1,.045),ka('#f0a03a',[.12,-.36,-.1],[.34,-.56,-.1],.045,.06),ka('#f0a03a',[-.08,-.36,-.1],[.12,-.58,-.1],.045,.06)];
+ oyne(p,[-.7,-.46],.46,-.28,.13,[-.1,0]);const a=.85-i*.75;p.push(el('#aebdc8',[.28+Math.cos(a)*.42,.12+Math.sin(a)*.42,-.3],[.6,.17,.12],{rz:a,k:.04}),el('#c3ced6',[.2+Math.cos(a)*.34,.12+Math.sin(a)*.36,.32],[.55,.15,.1],{rz:a,k:.04}));return O([0,0,0],1.6,p)},{fro:i*5.3})}
+
 // ---------- Bakgrunner ----------
 // Alt som stikker over kanten av en periode, tegnes også på den andre siden
 const rundt=(B,o)=>{o.forEach((q,i)=>q.nr=i);return o.flatMap(q=>[-B,0,B].filter(d=>Math.abs(q.c[0]+d-B/2)<B/2+q.r+1.5).map(d=>({...q,c:[q.c[0]+d,q.c[1],q.c[2]],dx:d})))};
@@ -71,3 +80,19 @@ L.hav_naer=()=>{frø(9);const B=28,o=[],tang=(x,h,f,n=3)=>{for(let i=0;i<n;i++){
  tang(2,2.6,GR2);tang(6.5,2.1,ROSA);tang(10,3.2,GR2);tang(13.2,1.9,'#a88ac8',2);tang(17.5,2.8,GR2);tang(21,2.2,ROSA);tang(25,2.4,'#a88ac8');
  for(const x of[4,5,8.4,12,15.6,19.3,23,26.6])o.push(O([x,rn(-.35,.05),.2],.6,[el(STEIN,[0,0,0],[rn(.2,.32),rn(.13,.2),.14])],{lag:1}));
  return{...flatt,periode:B*64,skala:.7,b:B*64,h:400,ax:0,ay:320,obj:[samlet(B,bånd(B,12,a=>.4+S(a*3)*.35,3.2,2.1,1.6,.5,['#559fbd','#4d96b5'],1,.06),1,900),samlet(B,bånd(B,13,a=>-1.5+S(a*2)*.12,1.5,1.9,1.7,.8,['#e6cc92','#dcc084'],1,.06),1,901),...rundt(B,o)]}};
+// Lufta, om dagen og om natta
+const skyF=(c,s,F,lag)=>O(c,2.6*s,[el(F[0],[0,0,0],[1.5,.5,.24]),el(F[1],[-1.05,-.1,0],[.9,.36,.2],{k:.12}),el(F[0],[1.05,-.06,0],[1,.4,.2],{k:.12}),el(F[1],[.3,.36,0],[.8,.44,.2],{k:.12}),el(F[0],[-.5,.3,0],[.6,.36,.2],{k:.12})],{s,lag});
+const fjes=(p,r,z)=>{for(const x of[-.34,.34])p.push(ku('#fffdf8',[x*r,.12*r,z],r*.2,{g:2}),ku('#1d1826',[x*r+.02,.12*r,z-r*.13],r*.1,{g:2}));p.push(...kj('#5a2f1c',r*.03,[[-.3*r,-.25*r,z],[-.16*r,-.37*r,z-.02],[0,-.41*r,z-.03],[.16*r,-.37*r,z-.02],[.3*r,-.25*r,z]]))};
+const ballong=(c,s,f,g)=>O(c,2.6*s,[el(f,[-.72,1.1,.05],[.42,.86,.6]),el(f,[.72,1.1,.05],[.42,.86,.6]),el(g,[-.42,1.1,0],[.42,1,.72],{k:.03}),el(g,[.42,1.1,0],[.42,1,.72],{k:.03}),el(f,[0,1.1,-.06],[.36,1.08,.8],{k:.03}),ka('#7a5236',[-.45,.3,0],[-.2,-.45,0],.025),ka('#7a5236',[.45,.3,0],[.2,-.45,0],.025),bo('#b27a45',[0,-.62,0],[.27,.18,.22],.06),el('#8a5631',[0,-.43,0],[.33,.07,.27])],{s,lag:1,bc:[0,.6,0]});
+const himmel=(natt)=>()=>{frø(6);const B=24,o=[],F=natt?['#4a5a94','#415088']:['#eef5f7','#dfecf2'];
+ const r=1.05,k=[ku(natt?'#ffe9a8':'#ffd04a',[0,0,0],r)];if(!natt)for(let i=0;i<11;i++){const v=i*TAU/11;k.push(ka('#f7b733',[Math.cos(v)*1.22,Math.sin(v)*1.22,.1],[Math.cos(v)*1.58,Math.sin(v)*1.58,.1],.11,.07))}fjes(k,r,-r*.93);o.push(O([6.5,3.35,4],2,k,{lag:1}));
+ for(const[x,y,s]of[[1.5,4.6,.9],[11.5,2.3,1.2],[16.5,4.4,1],[21.5,1.4,1.3],[3.2,.2,1.1],[14.2,-.6,.95]])o.push(skyF([x,y,6],s,F,2));
+ if(natt)for(let i=0;i<34;i++){const x=B*(i+rn(.1,.9))/34,y=rn(-1.5,6);if(Math.hypot(x-6.5,y-3.35)<2)continue;const s=rn(.05,.12),q=[];for(let j=0;j<5;j++){const v=j*TAU/5+.3;q.push(ka('#ffe08a',[0,0,0],[Math.cos(v)*s*1.5,Math.sin(v)*s*1.5,0],s*.6,s*.2))}o.push(O([x,y,7],.4,q,{lag:1}))}
+ o.push(...bånd(B,9,a=>-4.2+S(a*2)*.4,5,2.3,1.6,.6,natt?F:['#9ccbe2','#8dc1dc'],2));
+ return{...flatt,periode:B*64,skala:.65,b:B*64,h:820,ax:0,ay:400,him:natt?['#000000','#7c8cc0','#2f3b70']:['#000000','#e3f1f3','#8ec8e2'],obj:rundt(B,o)}};
+L.luft_fjern=himmel(0);L.natt_fjern=himmel(1);
+const midt=(natt)=>()=>{frø(12);const B=28,F=natt?['#7f8ec2','#6f7fb6']:['#ffffff','#e4eef3'],o=[];for(const[x,y,s]of[[3,1.6,1.1],[9.2,-1.7,1.3],[14.5,2.6,.9],[19,-.4,1.2],[25,1,1]])o.push(skyF([x,y,2],s,F,1));
+ o.push(ballong([12.2,.6,1.2],.95,'#d9604f','#f3d27a'),ballong([22.6,-1.6,1.2],.75,'#5f97c4','#f4efe2'));return{...flatt,periode:B*64,skala:.7,b:B*64,h:640,ax:0,ay:320,obj:rundt(B,o)}};
+L.luft_naer=midt(0);L.natt_naer=midt(1);
+const teppe=(natt)=>()=>{frø(2);const B=12,l=rekke(B,9,(x,i)=>O([x,-1.35+(i%3)*.16,(i%2)*.2],1.8,[el((natt?['#8796cb','#7686bd']:['#f6fafb','#e2ecf2'])[i%2],[0,0,0],[1.05*rn(.9,1.12),1.1,.5])]));return{...flatt,periode:B*64,b:B*64,h:150,ax:0,ay:25,obj:[samlet(B,l,1,0)]}};
+L.luft_bunn=teppe(0);L.natt_bunn=teppe(1);
