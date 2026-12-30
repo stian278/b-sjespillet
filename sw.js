@@ -2,7 +2,7 @@
    Er det nett, ser den etter en ny versjon i bakgrunnen og sier fra til appen, som laster seg på nytt fra startsiden.
    Nye filer appen trenger, må inn i FILER. */
 const LAGER = "baesj-1";
-const FILER = ["./", "stil.css", "js/baner.js", "js/verden.js", "js/tegn.js", "js/lyd.js", "js/spill.js", "js/app.js", "bilder/kart.js", "bilder/start.webp", "bilder/helt.webp", "bilder/ting.webp", "bilder/jord_fjern.webp", "bilder/jord_naer.webp", "bilder/jord_vann.webp", "bilder/hav_fjern.webp", "bilder/hav_naer.webp", "bilder/luft_fjern.webp", "bilder/luft_naer.webp", "bilder/luft_bunn.webp", "bilder/natt_fjern.webp", "bilder/natt_naer.webp", "bilder/natt_bunn.webp", "manifest.webmanifest", "ikoner/ikon-180.png", "ikoner/ikon-192.png", "ikoner/ikon-512.png"];
+const FILER = ["./", "stil.css", "js/baner.js", "js/verden.js", "js/tegn.js", "js/lyd.js", "js/spill.js", "js/app.js", "bilder/kart.js", "bilder/start.webp", "bilder/helt.webp", "bilder/ting.webp", "bilder/jord_fjern.webp", "bilder/jord_naer.webp", "bilder/jord_vann.webp", "bilder/hav_fjern.webp", "bilder/hav_naer.webp", "bilder/luft_fjern.webp", "bilder/luft_naer.webp", "bilder/luft_bunn.webp", "bilder/natt_fjern.webp", "bilder/natt_naer.webp", "bilder/natt_bunn.webp", "lyder/sang.wav", "lyder/baesj.wav", "lyder/do.wav", "lyder/slutt.wav", "lyder/promp_kort1.wav", "lyder/promp_kort2.wav", "lyder/promp_kort3.wav", "lyder/promp_mellom1.wav", "lyder/promp_mellom2.wav", "lyder/promp_lang.wav", "manifest.webmanifest", "ikoner/ikon-180.png", "ikoner/ikon-192.png", "ikoner/ikon-512.png"];
 
 /* Alle filene byttes samlet, ellers kunne gamle og nye blitt blandet */
 async function hentAlt() {

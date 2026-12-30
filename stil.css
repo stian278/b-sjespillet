@@ -17,6 +17,7 @@ body[data-side="hjem"] #hjem, body[data-side="kart"] #kart, body[data-side="spil
 #flate { --b: max(100vw, 143.9vh); --h: calc(var(--b) * .695); position: absolute; left: calc((100vw - var(--b)) / 2); top: calc((100vh - var(--h)) * .62); width: var(--b); height: var(--h); }
 @media (max-aspect-ratio: 11/10) { #flate { --b: 100vw; } #hjem { background: linear-gradient(#fcf8ee 50%, #aab465 50%); } }
 #flate img { width: 100%; height: 100%; display: block; }
+#syng-kloss { position: absolute; left: 27%; top: 47%; width: 17%; height: 35%; border-radius: 40%; } #syng-leire { position: absolute; left: 52%; top: 50%; width: 18%; height: 33%; border-radius: 40%; }
 #dor-verden, #dor-bane { position: absolute; border-radius: 24px; }
 #dor-verden { left: 0; top: 17%; width: 31%; height: 62%; } #dor-bane { left: 69%; top: 19%; width: 31%; height: 60%; }
 #dor-bane::after { content: ""; position: absolute; left: 30%; top: 42%; width: 32%; aspect-ratio: 1; border-radius: 50%; border: 6px solid #fff; opacity: 0; animation: ring 3.2s infinite 1.5s; }

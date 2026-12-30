@@ -2,7 +2,7 @@
    Startsiden, banevalget, voksenhjørnet og oppdatering
    ============================================================ */
 
-const VERSJON = 2;      // økes med én i hver commit, og vises i «For voksne»
+const VERSJON = 3;      // økes med én i hver commit, og vises i «For voksne»
 
 const T = { klart: {}, stille: false }; try { Object.assign(T, JSON.parse(localStorage.getItem("baesjespillet") || "{}")); } catch { }
 if (Array.isArray(T.klart)) T.klart = Object.fromEntries(["jord1", "hav1", "jord2", "hav2"].map((id, i) => [id, T.klart[i]]).filter(([, a]) => a != null)); if (!T.klart || typeof T.klart !== "object") T.klart = {};      // versjon 1 lagret de fire banene i en liste
@@ -26,13 +26,17 @@ $("#teller").innerHTML = femMais();
 
 /* ---------- Startsiden ---------- */
 let nyVersjon = false;
-function hjem() { if (nyVersjon) return location.reload(); Spill.stopp(); vis("hjem"); }
+function hjem() { if (nyVersjon) return location.reload(); Lyd.ti(); Spill.stopp(); vis("hjem"); }
 function visLyd() { Lyd.settAv(T.stille); const k = $("#lydknapp"); k.innerHTML = svg(TEGN[T.stille ? "stille" : "lyd"]); k.setAttribute("aria-label", T.stille ? "Slå på lyden" : "Slå av lyden"); }
 $("#lydknapp").addEventListener("click", () => { T.stille = !T.stille; lagre(); Lyd.start(); visLyd(); Lyd.promp(.3); });
-$("#dor-bane").addEventListener("click", () => { Lyd.start(); Lyd.promp(.4); kart(); });
+let harSunget = false;      // sangen kommer av seg selv bare første gang banevalget åpnes
+$("#dor-bane").addEventListener("click", () => { Lyd.start(); Lyd.promp(.4); kart(); if (!harSunget && klar) Lyd.lest?.then(() => { if (!harSunget && document.body.dataset.side === "kart") { harSunget = true; Lyd.si("sang", { om: .35 }); } }); });
+/* Bæsjene på startsiden synger når noen trykker på dem. Klossebæsjen har litt mørkere stemme */
+for (const [id, fart] of [["#syng-kloss", .86], ["#syng-leire", 1]]) $(id).addEventListener("click", e => { Lyd.start(); harSunget = true; damp(e.currentTarget, 3); Lyd.lest?.then(() => { if (document.body.dataset.side === "hjem") Lyd.si("sang", { fart }); }); });
+const damp = (d, n) => { for (let i = 0; i < n; i++) { const s = document.createElement("i"); s.className = "damp"; s.style.cssText = `--dx:${Math.random() * 160 - 50}px;--dy:${-60 - Math.random() * 150}px;--f:${i * .05}s;--st:${.7 + Math.random() * .8}`; s.addEventListener("animationend", () => s.remove()); d.append(s); } };
 /* Døra til den åpne verdenen: verdenen er ikke laget ennå, så her kommer det bare en promp ut */
 $("#dor-verden").addEventListener("click", e => {
-  Lyd.start(); Lyd.promp(.7, .75); const d = e.currentTarget; for (let i = 0; i < 6; i++) { const s = document.createElement("i"); s.className = "damp"; s.style.cssText = `--dx:${Math.random() * 160 - 50}px;--dy:${-60 - Math.random() * 150}px;--f:${i * .05}s;--st:${.7 + Math.random() * .8}`; s.addEventListener("animationend", () => s.remove()); d.append(s); }
+  Lyd.start(); Lyd.promp(.7, .75); damp(e.currentTarget, 6);
 });
 
 /* ---------- Banevalget: runde vinduer inn til banene. En bane er stengt med en utedodør til den forrige er klart ---------- */
@@ -47,7 +51,7 @@ function kart() {
     const c = el.querySelector("canvas").getContext("2d"), v = new Verden(BANER[i].lag()), [K, hx, hy] = BANER[i].utsnitt, s = 400 / 600; v.fase = "spill"; v.t = 1 + i; v.h.x = K + hx; v.h.y = hy; if (v.verden !== "hav") v.h.y -= 120;
     c.setTransform(s, 0, 0, s, 0, -190 * s); tegnVerden(c, v, K, { b: 600, h: 820, s });
     if (erKlart(i)) el.querySelectorAll(".korn").forEach((k, j) => k.style.setProperty("--fyll", Math.max(0, Math.min(1, T.klart[BANER[i].id] * 5 - j))));
-    el.addEventListener("click", () => { Lyd.start(); Lyd.plopp(260 + i * 40); spill(i); });
+    el.addEventListener("click", () => { Lyd.start(); Lyd.ti(); Lyd.plopp(260 + i * 40); spill(i); });
   });
   if (nyApen >= 0) { setTimeout(() => { if (document.body.dataset.side === "kart") Lyd.full(); }, 500); nyApen = -1; } vis("kart");
 }
@@ -60,9 +64,9 @@ function ferdig() {
   $("#ferdig").hidden = false;
   setTimeout(() => { if (!$("#ferdig").hidden) $("#videre").focus({ preventScroll: true }); }, 1200);      // venter, så den som fortsatt holder mellomrom inne, ikke hopper rett videre
 }
-$("#videre").addEventListener("click", () => { Lyd.plopp(400); if (Spill.nr + 1 < BANER.length) { nyApen = -1; spill(Spill.nr + 1); } else kart(); });
-$("#igjen").addEventListener("click", () => { Lyd.plopp(300); spill(Spill.nr); });
-document.querySelectorAll(".tilkart").forEach(el => el.addEventListener("click", () => { Lyd.start(); Lyd.plopp(240); kart(); }));
+$("#videre").addEventListener("click", () => { Lyd.ti(); Lyd.plopp(400); if (Spill.nr + 1 < BANER.length) { nyApen = -1; spill(Spill.nr + 1); } else kart(); });
+$("#igjen").addEventListener("click", () => { Lyd.ti(); Lyd.plopp(300); spill(Spill.nr); });
+document.querySelectorAll(".tilkart").forEach(el => el.addEventListener("click", () => { Lyd.start(); Lyd.ti(); Lyd.plopp(240); kart(); }));
 document.querySelectorAll(".tilhjem").forEach(el => el.addEventListener("click", () => { Lyd.start(); Lyd.plopp(240); hjem(); }));
 
 /* ---------- For voksne: holdes inne i to sekunder ---------- */
@@ -81,7 +85,7 @@ $("#hent").addEventListener("click", () => { $("#hent").disabled = true; $("#ver
 /* ---------- I gang ---------- */
 document.addEventListener("contextmenu", e => e.preventDefault()); document.addEventListener("gesturestart", e => e.preventDefault()); document.addEventListener("dblclick", e => e.preventDefault());
 document.addEventListener("visibilitychange", () => { if (document.hidden) { Spill.slipp(); Lyd.ctx?.suspend(); } else { Lyd.ctx?.resume(); Spill.sist = 0; } });
-visLyd(); Spill.storrelse(); vis("hjem"); hentArk().then(() => { klar = true; document.body.classList.add("klar"); });
+Lyd.hent(); visLyd(); Spill.storrelse(); vis("hjem"); hentArk().then(() => { klar = true; document.body.classList.add("klar"); });
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   const sw = navigator.serviceWorker, forst = !sw.controller, ny = () => { nyVersjon = true; if (document.body.dataset.side === "hjem") location.reload(); };      // tas i bruk med en gang på startsiden, ellers når barnet går tilbake dit
   sw.register("sw.js");
