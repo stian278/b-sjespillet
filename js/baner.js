@@ -3,14 +3,15 @@
    Alle mål er i spillenheter: skjermen er 820 høy.
    ============================================================ */
 
-const BREDDE = { mark_s: 256, mark_m: 448, mark_l: 704, oy: 230, rull: 186, rev_s: 192, rev_m: 320, rev_l: 448, luft_s: 256, luft_m: 416, luft_l: 640, dofly: 170 };
-const TYKKELSE = { mark_s: 400, mark_m: 400, mark_l: 400, oy: 72, rull: 62, rev_s: 72, rev_m: 80, rev_l: 165, luft_s: 80, luft_m: 80, luft_l: 80, dofly: 70 };
+const BREDDE = { mark_s: 256, mark_m: 448, mark_l: 704, oy: 230, rull: 186, rev_s: 192, rev_m: 320, rev_l: 448, luft_s: 256, luft_m: 416, luft_l: 640, dofly: 170, skog_s: 256, skog_m: 448, skog_l: 704, orken_s: 256, orken_m: 448, orken_l: 704, stokk: 220, ball: 220, helle: 224 };
+const TYKKELSE = { mark_s: 400, mark_m: 400, mark_l: 400, oy: 72, rull: 62, rev_s: 72, rev_m: 80, rev_l: 165, luft_s: 80, luft_m: 80, luft_l: 80, dofly: 70, skog_s: 400, skog_m: 400, skog_l: 400, orken_s: 400, orken_m: 400, orken_l: 400, stokk: 62, ball: 66, helle: 60 };
+const BAKKE = { luft: "luft_", skog: "skog_", orken: "orken_" }, HYLLE = { skog: "stokk", gaard: "ball", orken: "helle" };
 
 const tom = verden => ({ verden, flater: [], mais: [], basiller: [], skyer: [], gjedder: [], fugler: [], vinder: [], bobler: [] });
 
-/* Jorda og lufta bygges likt. I lufta er bakken skyer, og under dem er det bare flere skyer */
+/* Alt unntatt havet bygges likt. I lufta er bakken skyer, og under dem er det bare flere skyer */
 function byggJord(lag, verden = "jord") {
-  const b = { ...tom(verden), x: 0 }, bakke = verden === "luft" ? "luft_" : "mark_"; let mark, hull = 0;
+  const b = { ...tom(verden), x: 0 }, bakke = BAKKE[verden] || "mark_"; let mark, hull = 0;
   const flate = (type, x, y) => { const f = { type, x, y, b: BREDDE[type], h: TYKKELSE[type] }; b.flater.push(f); return f; };
   const bue = (n, x, y, h, steg = 62) => { for (let i = 0; i < n; i++) { const u = n > 1 ? i / (n - 1) * 2 - 1 : 0; b.mais.push({ x: x + (i - (n - 1) / 2) * steg, y: y - h * (1 - u * u) }); } };
   lag({
@@ -18,7 +19,7 @@ function byggJord(lag, verden = "jord") {
     hull(w) { hull = b.x + w / 2; b.x += w; },
     over: (n, h = 150) => bue(n, hull, mark.y - h, 50),                                  // maiskorn i bue over siste hull
     rad: (n, dx, h = 70) => bue(n, mark.x + dx, mark.y - h, 0),
-    oy: (dx, h, n = 0, t = "oy") => { const f = flate(t, mark.x + dx, mark.y - h); bue(n, f.x + f.b / 2, f.y - 70, 22); },
+    oy: (dx, h, n = 0, t = HYLLE[verden] || "oy") => { const f = flate(t, mark.x + dx, mark.y - h); bue(n, f.x + f.b / 2, f.y - 70, 22); },
     rull(dx, h, n) { this.oy(dx, h, n, "rull"); },
     basill: (type, dx, vandre = 90) => b.basiller.push({ type, x0: mark.x + dx, x: mark.x + dx, y: mark.y, vandre }),
     sky: (dx, h, n = 0) => { b.skyer.push({ x: mark.x + dx, y: mark.y - h }); bue(n, mark.x + dx, mark.y - h - 170, 0, 1); for (let i = 0; i < n; i++) b.mais[b.mais.length - 1 - i].y -= i * 58; },
@@ -70,6 +71,15 @@ const BANER = [
     l.hull(140); l.over(3); l.mark("m", 640); l.fugl(210, 90, 120, 80);
     l.hull(130); l.over(3); l.mark("l"); l.rad(3, 190); l.mal(470);
   }, "luft") },
+  { id: "gaard", utsnitt: [60, 300, 640], lag: () => byggJord(l => {
+    l.mark("l"); l.rad(3, 330); l.sky(560, 45, 3);
+    l.hull(130); l.over(3); l.mark("l"); l.oy(110, 120, 3); l.oy(360, 210, 3); l.basill(3, 500, 110);
+    l.hull(140); l.over(3); l.mark("m"); l.fugl(230, 210, 120, 80); l.rad(3, 220);
+    l.fly(340, 30, 3, { dx: 50, tid: 5 }); l.mark("s", 600); l.sky(128, 45, 4);
+    l.hull(150); l.over(3); l.mark("l", 560); l.basill(1, 200, 80); l.basill(2, 470, 90); l.oy(240, 170, 3); l.rad(2, 600);
+    l.hull(150); l.over(3); l.mark("m", 640); l.sky(120, 45, 3); l.sky(330, 45, 3);
+    l.hull(150); l.over(3); l.mark("l", 620); l.fugl(330, 230, 160, 90); l.rad(3, 180); l.mal(500);
+  }, "gaard") },
   { id: "jord2", utsnitt: [830, 190, 640], lag: () => byggJord(l => {
     l.mark("m"); l.rad(2, 390);
     l.hull(150); l.over(3); l.mark("s", 580); l.basill(2, 140, 50);
@@ -87,6 +97,17 @@ const BANER = [
     basiller: [[2, 0, 260, 110], [1, 3, 200, 100], [3, 6, 160, 70], [2, 7, 240, 120], [1, 10, 160, 80], [3, 12, 96, 30]],
     gjedder: [[1900, 200, 240, 105], [3300, 640, 260, 115], [4550, 200, 220, 95]], bobler: [[1300, 300], [2650, 300], [4150, 420], [4700, 540]], mal: [5160, 640],
   }) },
+  { id: "skog", utsnitt: [400, 170, 640], lag: () => byggJord(l => {
+    l.mark("m"); l.rad(3, 330);
+    l.hull(140); l.over(3); l.mark("l"); l.sky(200, 45, 4); l.basill(1, 470, 100); l.oy(430, 180, 3);
+    l.hull(160); l.over(3); l.mark("s", 560); l.rad(2, 128);
+    l.hull(150); l.over(3); l.mark("m", 500); l.fugl(224, 230, 140, 90); l.rad(3, 220);
+    l.fly(360, 20, 3, { dy: 55, tid: 4.5, t: "stokk" }); l.mark("l", 620); l.oy(90, 150, 3); l.oy(330, 260, 4); l.basill(2, 250, 100); l.basill(3, 560, 80);
+    l.vind(300, 300, 5); l.mark("s", 480); l.fugl(128, 200, 130, 90);
+    l.hull(170); l.over(3); l.mark("m", 640); l.sky(110, 45, 3); l.sky(330, 45, 4);
+    l.hull(170); l.over(3); l.mark("s", 540); l.rad(2, 128);
+    l.hull(150); l.over(3); l.mark("l", 640); l.basill(1, 200, 70); l.rad(2, 330); l.mal(510);
+  }, "skog") },
   { id: "luft2", utsnitt: [330, 235, 520], lag: () => byggJord(l => {
     l.mark("m"); l.rad(2, 330);
     l.fly(400, 0, 3, { dy: 60, tid: 4.5 }); l.mark("s", 600); l.rad(2, 128);
@@ -109,6 +130,18 @@ const BANER = [
     l.hull(170); l.over(3); l.mark("s", 520); l.sky(128, 45, 3);
     l.hull(170); l.over(3); l.mark("l", 620); l.rad(3, 190); l.mal(500);
   }) },
+  { id: "orken", utsnitt: [520, 150, 640], lag: () => byggJord(l => {
+    l.mark("m"); l.rad(2, 380);
+    l.hull(160); l.over(3); l.mark("l"); l.sky(330, 100, 4); l.basill(2, 560, 80);
+    l.hull(170); l.over(3); l.mark("s", 560); l.rad(2, 128);
+    l.hull(170); l.over(3); l.mark("s", 480); l.fugl(128, 200, 140, 100);
+    l.fly(380, -20, 3, { dx: 80, tid: 6, t: "helle" }); l.mark("m", 620); l.oy(40, 160, 3); l.oy(250, 260, 3); l.basill(1, 220, 120);
+    l.vind(300, 260, 5); l.mark("m", 500); l.rad(3, 224, 100);
+    l.hull(180); l.over(3); l.mark("l", 640); l.sky(180, 100, 4); l.fugl(480, 230, 170, 110); l.basill(3, 500, 100);
+    l.fly(340, 40, 3, { dy: 60, tid: 4.5, t: "helle" }); l.mark("s", 580); l.rad(2, 128);
+    l.hull(180); l.over(3); l.mark("s", 500); l.basill(2, 128, 50);
+    l.hull(170); l.over(3); l.mark("l", 640); l.oy(120, 180, 3); l.rad(2, 330); l.mal(510);
+  }, "orken") },
   { id: "hav3", utsnitt: [720, 260, 480], lag: () => byggHav(5900, {
     rev: [["rev_m", 480, 620], ["rev_s", 760, 330], ["rev_l", 1060, 640], ["rev_m", 1330, 240], ["rev_s", 1720, 500], ["rev_l", 2080, 620], ["rev_l", 2080, 170], ["rev_m", 2720, 420], ["rev_s", 3160, 600], ["rev_m", 3340, 260], ["rev_l", 3800, 640], ["rev_m", 3900, 290], ["rev_s", 4440, 460], ["rev_m", 4780, 620], ["rev_s", 4860, 260], ["rev_l", 5300, 650]],
     mais: [[420, 380, 3], [540, 530, 3, 20], [800, 250, 2], [960, 520, 2], [1130, 540, 4, 20], [1540, 460, 2, 0, 60], [1760, 410, 2], [2130, 440, 5, 40], [2600, 330, 1], [2790, 330, 3, 20], [3060, 470, 3, 40], [3400, 480, 3, 30], [3650, 400, 1], [3860, 540, 4, 20], [4180, 420, 2], [4470, 370, 2], [4640, 300, 1], [4840, 530, 3, 20], [5060, 400, 4, 50]],

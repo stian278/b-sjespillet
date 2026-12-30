@@ -5,7 +5,7 @@ button { margin: 0; padding: 0; border: 0; background: none; color: inherit; fon
 button:focus-visible { outline: 5px solid var(--gul); outline-offset: 3px; }
 [hidden] { display: none !important; }
 .side { position: fixed; inset: 0; overflow: hidden; visibility: hidden; opacity: 0; transition: opacity .25s, visibility 0s .25s; }
-body[data-side="hjem"] #hjem, body[data-side="kart"] #kart, body[data-side="spill"] #spill, body[data-side="voksen"] #voksen { visibility: visible; opacity: 1; transition: opacity .25s; }
+body[data-side="hjem"] #hjem, body[data-side="kart"] #kart, body[data-side="spill"] #spill, body[data-side="apen"] #apen, body[data-side="voksen"] #voksen { visibility: visible; opacity: 1; transition: opacity .25s; }
 
 /* Runde knapper: leire med blekkstrek, som resten av spillet */
 .rund { width: calc(112 * var(--u)); height: calc(112 * var(--u)); min-width: 58px; min-height: 58px; display: grid; place-items: center; border: max(3px, calc(4 * var(--u))) solid var(--blekk); border-radius: 49% 51% 47% 53% / 52% 47% 53% 48%; background: var(--lilla); box-shadow: inset 6px 8px 11px rgb(255 255 255 / .45), inset -7px -10px 14px rgb(70 20 40 / .28), 4px 6px 7px rgb(74 47 28 / .3); transition: transform .08s; touch-action: none; }
@@ -20,7 +20,8 @@ body[data-side="hjem"] #hjem, body[data-side="kart"] #kart, body[data-side="spil
 #syng-kloss { position: absolute; left: 27%; top: 47%; width: 17%; height: 35%; border-radius: 40%; } #syng-leire { position: absolute; left: 52%; top: 50%; width: 18%; height: 33%; border-radius: 40%; }
 #dor-verden, #dor-bane { position: absolute; border-radius: 24px; }
 #dor-verden { left: 0; top: 17%; width: 31%; height: 62%; } #dor-bane { left: 69%; top: 19%; width: 31%; height: 60%; }
-#dor-bane::after { content: ""; position: absolute; left: 30%; top: 42%; width: 32%; aspect-ratio: 1; border-radius: 50%; border: 6px solid #fff; opacity: 0; animation: ring 3.2s infinite 1.5s; }
+#dor-bane::after, #dor-verden::after { content: ""; position: absolute; left: 30%; top: 42%; width: 32%; aspect-ratio: 1; border-radius: 50%; border: 6px solid #fff; opacity: 0; animation: ring 3.2s infinite 1.5s; }
+#dor-verden::after { left: 40%; animation-delay: 3.1s; }
 @keyframes ring { 0% { opacity: 0; transform: scale(.5); } 12% { opacity: .9; } 40%, 100% { opacity: 0; transform: scale(1.7); } }
 .damp { position: absolute; left: 48%; top: 58%; width: 60px; height: 50px; border: 4px solid var(--blekk); border-radius: 52% 48% 55% 45% / 60% 55% 45% 40%; background: #d3e079; animation: damp 1.1s var(--f) both ease-out; pointer-events: none; }
 @keyframes damp { from { opacity: 0; transform: scale(.2); } 20% { opacity: 1; } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(var(--st)) rotate(70deg); } }
@@ -30,9 +31,10 @@ body[data-side="hjem"] #hjem, body[data-side="kart"] #kart, body[data-side="spil
 
 /* ---------- Banevalget ---------- */
 #kart { background: url(bilder/jord_naer.webp) center top / auto 115vh repeat-x, url(bilder/jord_fjern.webp) center -4vh / auto 46vh repeat-x, #fcf8ee; }
-#vinduer { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, auto); place-content: center; gap: 2.6vmin 6vmin; }
-.vindu { position: relative; width: min(29vh, 27vw); aspect-ratio: 1; transition: transform .12s; } .vindu:active { transform: scale(.95); }
+#vinduer { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, auto); place-content: center; gap: 3.4vh 3.2vw; padding-left: calc(var(--venstre) + 5vw); padding-right: 2vw; }
+.vindu { position: relative; width: min(26vh, 18.5vw); aspect-ratio: 1; transition: transform .12s; } .vindu:active { transform: scale(.95); }
 .vindu canvas { width: 100%; height: 100%; display: block; border: max(6px, 1.3vmin) solid #fffaf2; outline: max(3px, .55vmin) solid var(--blekk); border-radius: 50%; box-shadow: 0 0 0 max(3px, .55vmin) var(--blekk), 5px 9px 12px 4px rgb(74 47 28 / .4); }
+@media (max-aspect-ratio: 1/1) { #vinduer { grid-template-columns: repeat(3, auto); padding: 8vh 0 0; gap: 3vh 6vw; } .vindu { width: min(18.5vh, 25vw); } }
 .vindu.neste { animation: vink 1.8s infinite ease-in-out; } @keyframes vink { 50% { transform: scale(1.05) rotate(1.2deg); } }
 .merke { position: absolute; left: 50%; bottom: -1.5vmin; transform: translateX(-50%); display: flex; } .merke:not(:empty) { padding: .5vmin 1.1vmin; border: max(3px, .5vmin) solid var(--blekk); border-radius: 30px; background: #fffdf7; } .merke .korn { width: 3.4vmin; height: 3.4vmin; }
 
@@ -58,9 +60,20 @@ body[data-side="hjem"] #hjem, body[data-side="kart"] #kart, body[data-side="spil
 #ferdig .korn { width: calc(104 * var(--u)); height: calc(104 * var(--u)); animation: sprett .5s calc(.15s + var(--i) * .14s) both; } @keyframes sprett { from { transform: scale(0); } 60% { transform: scale(1.3) rotate(8deg); } }
 .valg { display: flex; align-items: center; gap: calc(34 * var(--u)); } #videre { width: calc(176 * var(--u)); height: calc(176 * var(--u)); background: #7fae3f; animation: vink 1.5s infinite ease-in-out; }
 
+/* ---------- Den åpne verdenen ---------- */
+#apen { touch-action: none; background: #cfeefa; } #rike { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+#v-styring { position: absolute; inset: auto 0 0; height: 0; } #v-styring button { position: absolute; }
+#v-hopp { right: var(--hoyre); bottom: var(--bunn); width: calc(146 * var(--u)); height: calc(146 * var(--u)); min-width: 76px; min-height: 76px; background: var(--blaa); }
+#v-gjor { right: calc(var(--hoyre) + max(88px, 166 * var(--u))); bottom: var(--bunn); width: calc(128 * var(--u)); height: calc(128 * var(--u)); min-width: 68px; min-height: 68px; background: #f7d774; } #v-gjor:not([data-hva="bygg"]) { background: #9ad65b; animation: vink 1.3s infinite ease-in-out; } #v-gjor svg { width: 68%; height: 68%; }
+#v-plump { right: calc(var(--hoyre) + max(8px, 18 * var(--u))); bottom: calc(var(--bunn) + max(86px, 164 * var(--u))); background: #fffdf7; }
+#spak { position: absolute; left: calc(var(--venstre) + max(62px, 96 * var(--u))); top: calc(100% - var(--bunn) - max(62px, 96 * var(--u))); width: max(116px, calc(176 * var(--u))); aspect-ratio: 1; transform: translate(-50%, -50%); border: max(3px, calc(4 * var(--u))) solid rgb(51 37 31 / .55); border-radius: 50%; background: rgb(255 253 247 / .3); pointer-events: none; opacity: .75; } #spak.nede { opacity: 1; }
+#spak i { position: absolute; inset: 27%; border: max(3px, calc(4 * var(--u))) solid var(--blekk); border-radius: 50%; background: #f7c52f; box-shadow: inset 4px 5px 8px rgb(255 255 255 / .5), inset -5px -7px 10px rgb(120 60 0 / .3); }
+#lager { position: absolute; left: 50%; top: var(--topp); transform: translateX(-50%); display: flex; gap: calc(8 * var(--u)); } #lager > * { display: flex; align-items: center; gap: 5px; min-height: 48px; padding: 3px 13px 3px 8px; border: 3px solid var(--blekk); border-radius: 26px; background: rgb(255 253 247 / .85); font-size: 22px; font-weight: 800; } #lager svg { width: 36px; height: 36px; pointer-events: none; } #lager .valgt { background: #ffe58a; } #lager .full { animation: hopp .5s; }
+@media (hover: hover) and (pointer: fine) { #spak { display: none; } }
+
 /* ---------- For voksne ---------- */
 #voksen { overflow: auto; background: var(--papir); } #voksenflate { max-width: 640px; margin: 0 auto; padding: calc(var(--topp) + 10px) 24px 40px; font-size: 17px; line-height: 1.5; }
 #voksen header { display: flex; justify-content: space-between; align-items: center; } #voksen h1 { font-size: 30px; margin: 0; } #voksen h2 { font-size: 20px; margin: 30px 0 4px; } #voksen p { margin: 0 0 10px; }
 #voksen button { min-height: 48px; padding: 0 20px; border: 3px solid var(--blekk); border-radius: 26px; background: #fffdf7; font-weight: 700; } #voksen button:disabled { opacity: .5; }
-@media (prefers-reduced-motion: reduce) { .vindu.neste, #videre, #dor-bane::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .vindu.neste, #videre, #v-gjor:not([data-hva="bygg"]), #dor-bane::after, #dor-verden::after { animation: none; } }
 #spill:has(#ferdig:not([hidden])) :is(#styring, #teller, .hjemknapp) { visibility: hidden; }

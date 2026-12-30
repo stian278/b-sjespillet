@@ -5,7 +5,7 @@
    ============================================================ */
 
 const FART = 340, TYNGDE = 2300, HOPP = 900, PROMPEHOPP = 780;
-const bakke = f => f.type.startsWith("mark") || f.type.startsWith("luft");
+const mark = f => /^(mark|skog|orken)_/.test(f.type), bakke = f => mark(f) || f.type.startsWith("luft");
 const mot = (a, b, d) => a < b ? Math.min(b, a + d) : Math.max(b, a - d);
 
 class Verden {
@@ -57,7 +57,7 @@ class Verden {
     if (this.iVind(h.y - 30)) { if (h.vy > -520) h.vy = Math.max(-520, h.vy - 4700 * dt); h.kutt = false; h.ekstra = 1; }
     // bortover: markkanten er en vegg, men den som nesten nådde opp, får hjelp det siste stykket
     const for_x = h.x; h.x = Math.max(60, Math.min(this.lengde - 60, h.x + h.vx * dt));
-    for (const f of this.flater) if (f.type.startsWith("mark") && h.y > f.y + 4 && h.x > f.x - 34 && h.x < f.x + f.b + 34) {
+    for (const f of this.flater) if (mark(f) && h.y > f.y + 4 && h.x > f.x - 34 && h.x < f.x + f.b + 34) {
       if (h.y < f.y + 74 && h.vy > -200 && v) { h.y = f.y; h.vy = 0; h.x = Math.max(f.x + 4, Math.min(f.x + f.b - 4, h.x)); break; }
       h.x = for_x <= f.x + f.b / 2 ? f.x - 34 : f.x + f.b + 34; h.vx = 0;
     }

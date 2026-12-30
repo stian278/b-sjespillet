@@ -9,16 +9,15 @@ const Spill = {
     if (l.width !== Math.round(b * d) || l.height !== Math.round(h * d)) { l.width = Math.round(b * d); l.height = Math.round(h * d); } document.documentElement.style.setProperty("--u", s + "px"); if (this.v && !this.gaar) this.tegn();
   },
   start(nr) {
-    this.nr = nr; this.v = new Verden(BANER[nr].lag()); this.K = 0; this.korn = []; this.fulle = 0; this.sagtDo = false; this.slipp(); this.teller(); $("#ferdig").hidden = true; this.gaar = true; this.sist = 0; this.rest = 0; this.storrelse(); const o = ++this.okt; requestAnimationFrame(t => this.bilde(t, o));
+    this.nr = nr; this.v = new Verden(BANER[nr].lag()); this.K = 0; this.korn = []; this.fulle = 0; this.slipp(); this.teller(); $("#ferdig").hidden = true; this.gaar = true; Lyd.klipp = false; this.sist = 0; this.rest = 0; this.storrelse(); Lyd.lest?.then(() => { if (this.gaar && this.nr === nr) Lyd.si("baesj", { om: .25 }); }); const o = ++this.okt; requestAnimationFrame(t => this.bilde(t, o));
   },
-  stopp() { this.gaar = false; this.slipp(); },
+  stopp() { this.gaar = false; Lyd.klipp = true; this.slipp(); },
   slipp() { Object.assign(this.inn, { v: false, h: false, hopp: false }); fingre.clear(); taster.clear(); for (const k of document.querySelectorAll("#styring button")) k.classList.remove("nede"); },
 
   bilde(t, okt) {
     if (!this.gaar || okt !== this.okt) return; const dt = this.sist ? Math.min(.05, (t - this.sist) / 1000) : 0; this.sist = t; this.rest += dt;
     while (this.rest >= 1 / 120) { this.v.steg(1 / 120, this.inn); this.rest -= 1 / 120; } for (const e of this.v.hendelser.splice(0)) this.skjer(e); if (!this.gaar) return;
     const h = this.v.h, mal = Math.max(0, Math.min(this.v.lengde - this.V.b, h.x - this.V.b * (.42 - h.retn * .06))); this.K += (mal - this.K) * (1 - Math.exp(-dt * 4.5));
-    if (!this.sagtDo && this.v.fase === "spill" && this.v.mal.x < this.K + this.V.b - 90) { this.sagtDo = true; Lyd.si("do"); }      // doen er kommet til syne
     for (const k of this.korn) { k.liv -= dt; k.vy += k.g * dt; k.x += k.vx * dt; k.y += k.vy * dt; k.r += k.vr * dt; k.s *= 1 + k.ds * dt; } this.korn = this.korn.filter(k => k.liv > 0);
     this.tegn(); requestAnimationFrame(t => this.bilde(t, okt));
   },
@@ -35,6 +34,8 @@ const Spill = {
     else if (hva === "klem") { Lyd.klem(); this.strø(sky, x, y, 7, { fart: 190, opp: 40, s: .9, ds: .5 }); }
     else if (hva === "plask" && this.v.verden === "luft") { Lyd.fall(); this.strø("damp", x, y, 9, { fart: 200, opp: 120, g: 200, s: 1.1, ds: .4, liv: .9 }); }
     else if (hva === "vind") { hav ? Lyd.svom() : Lyd.vind(); }
+    else if (hva === "plask" && ["orken", "gaard"].includes(this.v.verden)) { this.v.verden === "orken" ? Lyd.sand() : Lyd.gjorme(); this.strø("damp", x, y, 9, { fart: 200, opp: 160, g: 500, s: .8, liv: .8 }); }
+    else if (hva === "maake") Lyd[{ skog: "ugle", gaard: "hone", orken: "gribb" }[this.v.verden] || "maake"]();
     else if (hva === "plask") { Lyd.plask(); this.strø("boble_liten", x, y, 12, { fart: 230, opp: 260, g: 900, s: .9, liv: .9 }); }
     else if (hva === "sprekk") { Lyd.sprekk(); this.strø("boble_liten", x, y, 7, { fart: 200, opp: 0, s: .6, liv: .4 }); }
     else if (hva === "latter") { Lyd.full(); this.strø("mais", x, y, 6, { fart: 220, opp: 160, g: 500, s: .8, liv: .9 }); }
@@ -46,7 +47,7 @@ const Spill = {
   /* Fem maiskorn øverst fylles etter hvert som banen tømmes */
   teller() {
     const n = this.v.maisAlle ? this.v.maisTatt / this.v.maisAlle * 5 : 0, l = $("#teller").children; for (let i = 0; i < 5; i++) l[i].style.setProperty("--fyll", Math.max(0, Math.min(1, n - i))); const f = Math.floor(n + 1e-6);
-    if (f > this.fulle) { this.fulle = f; Lyd.full(); if (f < 5) Lyd.si("baesj", { om: .1 }); const e = l[f - 1]; e.classList.remove("full"); void e.offsetWidth; e.classList.add("full"); }
+    if (f > this.fulle) { this.fulle = f; Lyd.full(); const e = l[f - 1]; e.classList.remove("full"); void e.offsetWidth; e.classList.add("full"); }
   },
 };
 

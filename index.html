@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Bæsjespillet</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="description" content="Et hoppespill om en bæsj som skal hjem til do.">
+<meta name="description" content="To spill om en bæsj: et hoppespill og en åpen klosseverden.">
 <meta name="theme-color" content="#fcf8ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -52,15 +52,33 @@
   </div>
 </main>
 
+<main class="side" id="apen" inert>
+  <canvas id="rike" aria-hidden="true"></canvas>
+  <button class="rund hjemknapp tilhjem" data-tegn="hjem" aria-label="Hjem"></button>
+  <div id="lager"></div>
+  <div id="spak" aria-hidden="true"><i></i></div>
+  <div id="v-styring">
+    <button class="rund" id="v-plump" data-k="plumper" aria-label="Sug opp en kloss"></button>
+    <button class="rund" id="v-gjor" data-k="handling" aria-label="Sett ned en kloss"></button>
+    <button class="rund" id="v-hopp" data-k="hopp" data-tegn="hopp" aria-label="Hopp"></button>
+  </div>
+</main>
+
 <main class="side" id="voksen" inert>
   <div id="voksenflate">
     <header><h1>For voksne</h1><button class="tilhjem">Ferdig</button></header>
-    <section><h2>Slik spiller dere</h2>
+    <section><h2>Banene bak den røde døra</h2>
       <p>Gå med pilene og hopp med den blå knappen. Trykk en gang til i lufta for å prompe seg høyere. Bæsjene på startsiden synger når dere trykker på dem. På PC brukes piltastene og mellomrom.</p>
       <p>Den første banen er åpen. Når en bane er klart, åpner døra seg til den neste.</p>
-      <p>Ingen kan tape. Faller bæsjen ned, kommer det en boble og løfter den opp igjen. Prompevinden løfter bæsjen høyt opp, og måkene er myke å hoppe på.</p>
-      <p>Den åpne verdenen bak den gule utedoen er ikke laget ennå. Døra der bare promper.</p></section>
-    <section><h2>Begynn på nytt</h2><p>Fjerner maiskornene og stenger alle banene unntatt den første.</p><button id="nullstill">Nullstill banene</button></section>
+      <p>Ingen kan tape. Faller bæsjen ned, kommer det en boble og løfter den opp igjen. Prompevinden løfter bæsjen høyt opp, og fuglene er myke å hoppe på.</p>
+    </section>
+    <section><h2>Verdenen bak den gule døra</h2>
+      <p>Dra med venstre tommel for å gå, og dra på resten av skjermen for å se rundt. Den blå knappen hopper, og et hopp til i lufta er en promp.</p>
+      <p>Dyra bæsjer, og bæsjen kan samles og bygges med. Den store knappen setter ned en kloss, og plumperen suger klosser opp igjen. Trykk på dyra for å kose med dem.</p>
+      <p>Den gule pila viser vei til noe å gjøre: bygg tårnet ferdig, gi jordbærene bæsj og finn de tjue maiskornene. Dobilen kan kjøres. Den røde doen er veien hjem.</p>
+      <p>Ingen kan tape, og alt som bygges, blir husket. På PC brukes piltastene eller WASD, mellomrom, E for å bygge, Q for å suge opp og musa for å se rundt.</p></section>
+    <section><h2>Begynn på nytt</h2><p>Fjerner maiskornene og stenger alle banene unntatt den første.</p><button id="nullstill">Nullstill banene</button>
+      <p id="nullstilltekst">Fjerner alt som er bygget og samlet i den åpne verdenen.</p><button id="nullstillverden">Nullstill verdenen</button></section>
     <section><h2>Versjon</h2><p id="versjon" role="status"></p><button id="hent">Se etter ny versjon</button></section>
   </div>
 </main>
@@ -71,6 +89,10 @@
 <script src="js/tegn.js"></script>
 <script src="js/lyd.js"></script>
 <script src="js/spill.js"></script>
+<script src="js/klosser.js"></script>
+<script src="js/modeller.js"></script>
+<script src="js/tegn3d.js"></script>
+<script src="js/apen.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
