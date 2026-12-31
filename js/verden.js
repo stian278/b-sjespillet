@@ -65,7 +65,7 @@ class Verden {
     if (h.vy >= 0) for (const f of this.flater) if (for_y <= f.y + 3 && h.y >= f.y && h.x > f.x - 24 && h.x < f.x + f.b + 24) { h.y = f.y; h.vy = 0; h.paa = f; }
     if (h.paa) {
       if (!sto && fart > 260) { h.landT = .13; this.si("land", h.x, h.y); } h.ekstra = 1;
-      const f = h.paa; if (bakke(f) && h.x > f.x + 60 && h.x < f.x + f.b - 60) h.trygg = { x: h.x, y: f.y };
+      const f = h.paa; if (bakke(f)) h.trygg = { x: Math.max(f.x + 60, Math.min(f.x + f.b - 60, h.x)), y: f.y };      // aldri helt ute på kanten
     }
     for (const s of this.skyer) { s.trykk = Math.max(0, (s.trykk || 0) - dt * 3); if (h.vy > 0 && Math.abs(h.x - s.x) < 84 && h.y > s.y - 34 && for_y < s.y + 12) { h.vy = -1270; h.paa = null; h.kutt = false; h.ekstra = 1; s.trykk = 1; h.prompT = .3; this.si("sprett", s.x, s.y); } }
     if (h.y > 800) { this.si("plask", h.x, 750); this.fra = { x: h.x, y: h.y }; this.fase = "boble"; this.faseT = 0; h.paa = null; }

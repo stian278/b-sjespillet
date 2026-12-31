@@ -10,7 +10,7 @@ BANER.forEach(({ id, lag }, nr) => {
     const h = v.h, forbi = h.x > v.mal.x + 30, inn = { h: !forbi, v: forbi, hopp: false };
     if (v.verden !== 'hav') {
       const kant = h.paa && !v.flater.some(f => h.x + 70 > f.x - 24 && h.x + 70 < f.x + f.b + 24 && f.y >= h.y - 5 && f.y < h.y + 260), maake = v.fugler.some(f => f.x > h.x - 40 && f.x - h.x < 200 && Math.abs(f.y - h.y + 60) < 90), fiende = maake || v.basiller.some(b => !b.borte && b.x > h.x && b.x - h.x < 170 && Math.abs(b.y - h.y) < 60), vegg = v.flater.some(f => /^(mark|skog|orken)_/.test(f.type) && f.y < h.y - 10 && f.x > h.x && f.x - h.x < 110);
-      if (h.paa && (kant || fiende || vegg)) holdt = .4; else if (!h.paa && h.vy > 250 && h.ekstra && !v.flater.some(f => h.x > f.x - 24 && h.x < f.x + f.b + 24 && f.y >= h.y)) holdt = .3;
+      if (h.paa && (kant || fiende || vegg)) holdt = .4; else if (!h.paa && h.vy > 250 && h.ekstra && !v.flater.some(f => h.x > f.x - 24 && h.x < f.x + f.b + 24 && f.y >= h.y) && !v.skyer.some(s => Math.abs(s.x - h.x - 40) < 110 && s.y > h.y)) holdt = .3;
     } else {
       // svømmer mot neste maiskorn, og over steinen om den sperrer
       const m = v.mais.find(m => !m.tatt && m.x > h.x + 30) || { x: v.mal.x, y: v.mal.y - 100 }, stein = v.flater.find(f => f.x + f.b > h.x && f.x - h.x < 130 && h.y > f.y - 60 && h.y < f.y + f.h + 60); let y = m.y; if (stein) y = m.y < stein.y + stein.h / 2 ? stein.y - 70 : stein.y + stein.h + 70; inn.hopp = h.y > y;
