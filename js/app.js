@@ -2,7 +2,7 @@
    Startsiden, banevalget, voksenhjørnet og oppdatering
    ============================================================ */
 
-const VERSJON = 7;      // økes med én i hver commit, og vises i «For voksne»
+const VERSJON = 8;      // økes med én i hver commit, og vises i «For voksne»
 
 const T = { klart: {}, stille: false }; try { Object.assign(T, JSON.parse(localStorage.getItem("baesjespillet") || "{}")); } catch { }
 if (Array.isArray(T.klart)) T.klart = Object.fromEntries(["jord1", "hav1", "jord2", "hav2"].map((id, i) => [id, T.klart[i]]).filter(([, a]) => a != null)); if (!T.klart || typeof T.klart !== "object") T.klart = {};      // versjon 1 lagret de fire banene i en liste
@@ -28,13 +28,15 @@ $("#teller").innerHTML = femMais();
 
 /* ---------- Startsiden ---------- */
 let nyVersjon = false;
-function hjem() { if (nyVersjon) return location.reload(); Lyd.ti(); Spill.stopp(); Apen.stopp(); vis("hjem"); }
+function hjem() { if (nyVersjon) return location.reload(); Lyd.ti(); Spill.stopp(); Bil.stopp(); Apen.stopp(); vis("hjem"); }
 function visLyd() { Lyd.settAv(T.stille); const k = $("#lydknapp"); k.innerHTML = svg(TEGN[T.stille ? "stille" : "lyd"]); k.setAttribute("aria-label", T.stille ? "Slå på lyden" : "Slå av lyden"); }
 $("#lydknapp").addEventListener("click", () => { T.stille = !T.stille; lagre(); Lyd.start(); visLyd(); Lyd.promp(.3); });
 $("#dor-bane").addEventListener("click", () => { Lyd.start(); Lyd.promp(.4); kart(); });
 /* Bæsjene på startsiden synger når noen trykker på dem. Klossebæsjen har litt mørkere stemme */
 for (const [id, fart] of [["#syng-kloss", .86], ["#syng-leire", 1]]) $(id).addEventListener("click", e => { Lyd.start(); damp(e.currentTarget, 3); Lyd.lest?.then(() => { if (document.body.dataset.side === "hjem") Lyd.si("sang", { fart }); }); });
 const damp = (d, n) => { for (let i = 0; i < n; i++) { const s = document.createElement("i"); s.className = "damp"; s.style.cssText = `--dx:${Math.random() * 160 - 50}px;--dy:${-60 - Math.random() * 150}px;--f:${i * .05}s;--st:${.7 + Math.random() * .8}`; s.addEventListener("animationend", () => s.remove()); d.append(s); } };
+$("#dor-bil").addEventListener("click", e => { Lyd.start(); Lyd.tut(); damp(e.currentTarget, 4); kjor(); });
+function kjor() { if (!klar) { venter = kjor; return; } vis("bilen"); Bil.start(); }
 /* Døra til den åpne verdenen. Kan ikke enheten tegne i 3D, kommer det bare en promp ut */
 $("#dor-verden").addEventListener("click", e => {
   Lyd.start(); Lyd.promp(.7, .75); damp(e.currentTarget, 6); setTimeout(() => { if (document.body.dataset.side === "hjem" && Apen.start()) { Lyd.ti(); vis("apen"); } }, 350);
@@ -43,9 +45,9 @@ $("#dor-verden").addEventListener("click", e => {
 /* ---------- Banevalget: runde vinduer inn til banene. En bane er stengt med en utedodør til den forrige er klart ---------- */
 const DOR = '<path d="M0 0h100v100H0z" fill="#c9573f"/><path d="M20 0v100M40 0v100M60 0v100M80 0v100" stroke="#33251f" stroke-width="1.6"/><path d="M6 24h88v9H6zM6 72h88v9H6z" fill="#a94431" stroke="#33251f" stroke-width="1.6"/><path d="M50 65c-6-8-16-10-16-18 0-9 12-10 16-2 4-8 16-7 16 2 0 8-10 10-16 18z" fill="#33251f"/><circle cx="85" cy="53" r="4.5" fill="#f2bd2b" stroke="#33251f" stroke-width="1.6"/>';
 const erKlart = i => T.klart[BANER[i].id] != null, apen = i => i === 0 || erKlart(i) || erKlart(i - 1) || T.apne.includes(BANER[i].id);
-let klar = false, venter = false, nyApen = -1;      // nyApen er banen som nettopp ble låst opp
+let klar = false, venter = null, nyApen = -1;      // venter er spillet som åpnes når bildene er hentet, og nyApen er banen som nettopp ble låst opp
 function kart() {
-  if (!klar) { venter = true; return; } if (Spill.gaar && Spill.v.fase === "mal") husk(); Spill.stopp(); Lyd.ti(); const neste = BANER.findIndex((_, i) => apen(i) && !erKlart(i));
+  if (!klar) { venter = kart; return; } if (Spill.gaar && Spill.v.fase === "mal") husk(); Spill.stopp(); Lyd.ti(); const neste = BANER.findIndex((_, i) => apen(i) && !erKlart(i));
   $("#vinduer").innerHTML = BANER.map((_, i) => { const a = apen(i), dor = !a || i === nyApen; return `<button class="vindu${i === neste ? " neste" : ""}${a ? "" : " last"}${i === nyApen ? " apnes" : ""}" aria-label="Bane ${i + 1}${a ? "" : ", stengt"}"><canvas width="400" height="400"></canvas>${dor ? `<span class="dor">${svg(DOR)}</span>` : ""}<span class="merke">${erKlart(i) ? femMais() : ""}</span></button>`; }).join("");
   document.querySelectorAll(".vindu").forEach((el, i) => {
     if (!apen(i)) return el.addEventListener("click", () => { Lyd.start(); Lyd.dunk(); el.classList.remove("rister"); void el.offsetWidth; el.classList.add("rister"); });
@@ -90,8 +92,8 @@ $("#hent").addEventListener("click", () => { $("#hent").disabled = true; $("#ver
 
 /* ---------- I gang ---------- */
 document.addEventListener("contextmenu", e => e.preventDefault()); document.addEventListener("gesturestart", e => e.preventDefault()); document.addEventListener("dblclick", e => e.preventDefault());
-document.addEventListener("visibilitychange", () => { if (document.hidden) { Spill.slipp(); Apen.vekk(); Apen.slipp(); Lyd.ctx?.suspend(); } else { Lyd.ctx?.resume(); Spill.sist = 0; } });
-Lyd.hent(); visLyd(); Spill.storrelse(); vis("hjem"); hentArk().then(() => { klar = true; document.body.classList.add("klar"); if (venter && document.body.dataset.side === "hjem") kart(); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) { Spill.slipp(); Bil.slipp(); Apen.vekk(); Apen.slipp(); Lyd.ctx?.suspend(); } else { Lyd.ctx?.resume(); Spill.sist = Bil.sist = 0; } });
+Lyd.hent(); visLyd(); Spill.storrelse(); Bil.storrelse(); vis("hjem"); hentArk().then(() => { klar = true; document.body.classList.add("klar"); if (document.body.dataset.side === "hjem") venter?.(); });
 if ("serviceWorker" in navigator && location.protocol === "https:") {
   const sw = navigator.serviceWorker, forst = !sw.controller, ny = () => { nyVersjon = true; if (document.body.dataset.side === "hjem") location.reload(); };      // tas i bruk med en gang på startsiden, ellers når barnet går tilbake dit
   sw.register("sw.js");

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Bæsjespillet</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="description" content="To spill om en bæsj: et hoppespill og en åpen klosseverden.">
+<meta name="description" content="Tre spill om en bæsj: et hoppespill, en bæsjebil og en åpen klosseverden.">
 <meta name="theme-color" content="#fcf8ee">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -23,6 +23,7 @@
     <button id="syng-kloss" aria-label="Bæsjen synger"></button>
     <button id="syng-leire" aria-label="Bæsjen synger"></button>
     <button id="dor-bane" aria-label="Døra til banene"></button>
+    <button id="dor-bil" aria-label="Bæsjebilen"><img src="bilder/start_bil.webp" alt="" draggable="false"></button>
   </div>
   <button class="rund" id="lydknapp"></button>
   <button id="voksenknapp" aria-label="For voksne, hold inne"><span>For voksne<small>Hold inne</small></span></button>
@@ -65,6 +66,17 @@
   </div>
 </main>
 
+<main class="side" id="bilen" inert>
+  <canvas id="veien" aria-hidden="true"></canvas>
+  <button class="rund hjemknapp tilhjem" data-tegn="hjem" aria-label="Hjem"></button>
+  <div id="turen" aria-hidden="true"></div>
+  <div id="b-styring">
+    <button class="rund" id="b-v" data-k="v" data-tegn="v" aria-label="Rygg"></button>
+    <button class="rund" id="b-h" data-k="h" data-tegn="h" aria-label="Kjør"></button>
+    <button class="rund" id="b-stor" data-k="stor" aria-label="Tut"></button>
+  </div>
+</main>
+
 <main class="side" id="voksen" inert>
   <div id="voksenflate">
     <header><h1>For voksne</h1><button class="tilhjem">Ferdig</button></header>
@@ -72,6 +84,11 @@
       <p>Gå med pilene og hopp med den blå knappen. Trykk en gang til i lufta for å prompe seg høyere. I havet svømmer den blå knappen opp, og pila ved siden av svømmer ned. Bæsjene på startsiden synger når dere trykker på dem. På PC brukes piltastene og mellomrom.</p>
       <p>Den første banen er åpen. Når en bane er klart, åpner døra seg til den neste.</p>
       <p>Ingen kan tape. Faller bæsjen ned, kommer det en boble og løfter den opp igjen. Prompevinden løfter bæsjen høyt opp, og fuglene er myke å hoppe på.</p>
+    </section>
+    <section><h2>Bæsjebilen</h2>
+      <p>Kjør med pilene, og bruk den store knappen til resten. Den tuter når det står dyr i veien, suger opp bæsj når bilen er ved en full do, og tømmer lasset på jordbæråkeren. Hold den inne for å suge og tømme. På PC brukes piltastene og mellomrom.</p>
+      <p>Turen går til skogen, fjellet og byen, og så til åkeren. Ved hver do står det et dyr som må vente til doen er tom. Etter åkeren begynner en ny tur, med flere doer.</p>
+      <p>Knappen som hjelper, blinker. Ingen kan tape.</p>
     </section>
     <section><h2>Verdenen bak den gule døra</h2>
       <p>Dra med venstre tommel for å gå, og dra på resten av skjermen for å se rundt. Den blå knappen hopper, og et hopp til i lufta er en promp.</p>
@@ -90,6 +107,8 @@
 <script src="js/tegn.js"></script>
 <script src="js/lyd.js"></script>
 <script src="js/spill.js"></script>
+<script src="js/tur.js"></script>
+<script src="js/bil.js"></script>
 <script src="js/klosser.js"></script>
 <script src="js/modeller.js"></script>
 <script src="js/tegn3d.js"></script>

@@ -1,7 +1,7 @@
 {
   "name": "Bæsjespillet",
   "short_name": "Bæsjespillet",
-  "description": "To spill om en bæsj: et hoppespill og en åpen klosseverden.",
+  "description": "Tre spill om en bæsj: et hoppespill, en bæsjebil og en åpen klosseverden.",
   "lang": "nb",
   "id": "./",
   "start_url": "./",
