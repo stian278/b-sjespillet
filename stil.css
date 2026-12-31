@@ -16,15 +16,13 @@ body[data-side="hjem"] #hjem, body[data-side="kart"] #kart, body[data-side="spil
 
 /* ---------- Startsiden: bildet dekker hele skjermen, og dørene følger med ---------- */
 #flate { --b: max(100vw, calc(var(--hoyde) * 1.439)); --h: calc(var(--b) * .695); position: absolute; left: calc((100vw - var(--b)) / 2); top: calc((var(--hoyde) - var(--h)) * .62); width: var(--b); height: var(--h); }
-@media (max-aspect-ratio: 11/10) { #flate { --b: 100vw; } #hjem { background: linear-gradient(#fcf8ee 50%, #aab465 50%); } }
+@media (max-aspect-ratio: 11/10) { #flate { --b: 100vw; } #hjem { background: linear-gradient(90deg, transparent 23.4%, #4a3428 23.4% 23.9%, #ddd0bc 23.9% 27%, #4a3428 27% 27.4%, #a9a1b8 27.4% 73.2%, #4a3428 73.2% 73.6%, #ddd0bc 73.6% 76.7%, #4a3428 76.7% 77.2%, transparent 77.2%) no-repeat bottom / 100% 50%, linear-gradient(#fcf8ee 50%, #aab465 50%); } }
 #flate img { width: 100%; height: 100%; display: block; pointer-events: none; }
-#syng-kloss { position: absolute; left: 27%; top: 47%; width: 17%; height: 35%; border-radius: 40%; } #syng-leire { position: absolute; left: 52%; top: 50%; width: 18%; height: 33%; border-radius: 40%; }
-#dor-verden, #dor-bane { position: absolute; border-radius: 24px; }
-#dor-verden { left: 0; top: 17%; width: 31%; height: 62%; } #dor-bane { left: 69%; top: 19%; width: 31%; height: 60%; }
-#dor-bane::after, #dor-verden::after { content: ""; position: absolute; left: 30%; top: 42%; width: 32%; aspect-ratio: 1; border-radius: 50%; border: 6px solid #fff; opacity: 0; animation: ring 3.2s infinite 1.5s; }
-#dor-verden::after { left: 40%; animation-delay: 3.1s; }
-#dor-bil { position: absolute; left: 39.4%; top: 44%; width: 21.6%; z-index: 1; animation: tomgang 1.1s infinite ease-in-out; } #dor-bil::before { content: ""; position: absolute; left: 4%; right: 6%; bottom: 0; height: 9%; border-radius: 50%; background: rgb(58 34 24 / .28); } #dor-bil img { position: relative; } #dor-bil:active { filter: brightness(1.1); } @keyframes tomgang { 50% { transform: translateY(-1.5%) rotate(-.4deg); } }
-#dor-bil::after { content: ""; position: absolute; left: 36%; top: 30%; width: 34%; aspect-ratio: 1; border-radius: 50%; border: 6px solid #fff; opacity: 0; animation: ring 3.2s infinite 4.2s; }
+#syng-kloss, #syng-leire { position: absolute; z-index: 1; border-radius: 40%; } #syng-kloss { left: 17.5%; top: 56%; width: 13%; height: 23%; } #syng-leire { left: 68.5%; top: 59%; width: 16%; height: 22%; }
+#dor-verden, #dor-bil, #dor-bane { position: absolute; border-radius: 24px; }
+#dor-verden { left: 0; top: 17%; width: 31%; height: 62%; } #dor-bil { left: 31%; top: 21%; width: 38%; height: 63%; } #dor-bane { left: 70%; top: 25%; width: 30%; height: 54%; }
+#dor-bane::after, #dor-bil::after, #dor-verden::after { content: ""; position: absolute; left: 30%; top: 42%; width: 32%; aspect-ratio: 1; border-radius: 50%; border: 6px solid #fff; opacity: 0; animation: ring 3.2s infinite 1.5s; }
+#dor-verden::after { left: 34%; top: 36%; } #dor-bil::after { animation-delay: 2.57s; } #dor-bane::after { left: 32%; top: 34%; animation-delay: 3.63s; }
 @keyframes ring { 0% { opacity: 0; transform: scale(.5); } 12% { opacity: .9; } 40%, 100% { opacity: 0; transform: scale(1.7); } }
 .damp { position: absolute; left: 48%; top: 58%; width: 60px; height: 50px; border: 4px solid var(--blekk); border-radius: 52% 48% 55% 45% / 60% 55% 45% 40%; background: #d3e079; animation: damp 1.1s var(--f) both ease-out; pointer-events: none; }
 @keyframes damp { from { opacity: 0; transform: scale(.2); } 20% { opacity: 1; } to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(var(--st)) rotate(70deg); } }
@@ -88,5 +86,5 @@ body[data-side="hjem"] #hjem, body[data-side="kart"] #kart, body[data-side="spil
 #voksen { overflow: auto; background: var(--papir); } #voksenflate { max-width: 640px; margin: 0 auto; padding: calc(var(--topp) + 10px) 24px calc(40px + var(--rest)); font-size: 17px; line-height: 1.5; }
 #voksen header { display: flex; justify-content: space-between; align-items: center; } #voksen h1 { font-size: 30px; margin: 0; } #voksen h2 { font-size: 20px; margin: 30px 0 4px; } #voksen p { margin: 0 0 10px; }
 #voksen button { min-height: 48px; padding: 0 20px; border: 3px solid var(--blekk); border-radius: 26px; background: #fffdf7; font-weight: 700; } #voksen button:disabled { opacity: .5; }
-@media (prefers-reduced-motion: reduce) { .vindu.neste, #videre, #v-gjor:not([data-hva="bygg"]), #dor-bane::after, #dor-verden::after, #dor-bil, #dor-bil::after, #turen .naa { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .vindu.neste, #videre, #v-gjor:not([data-hva="bygg"]), #dor-bane::after, #dor-verden::after, #dor-bil::after, #turen .naa { animation: none; } }
 #spill:has(#ferdig:not([hidden])) :is(#styring, #teller, .hjemknapp) { visibility: hidden; }

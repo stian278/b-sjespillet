@@ -44,8 +44,10 @@ class Tur {
     const dir = (inn.h ? 1 : 0) - (inn.v ? 1 : 0), topp = jobb || this.fase === "aker" ? BILFART * .6 : BILFART;
     b.v = nar(b.v, dir * (dir < 0 ? Math.min(topp, 250) : topp), dt * (dir ? (Math.abs(b.v) > topp ? 900 : 520) : 760)); b.x += b.v * dt; b.rist = Math.max(0, b.rist - dt); this.tuter = Math.max(0, this.tuter - dt);
     // hvor langt bilen får kjøre nå
-    let lav = Math.max(FRONT, this.fra - 260), hoy = Infinity; this.sperret = null;
-    if (jobb) { lav = s.x0 - 330; hoy = Math.min(s.x1 + 170, ...s.doer.filter(d => d.haug > 0).map(d => d.x + 210)); }      // ingen kan kjøre forbi en full do if (this.fase === "aker") { lav = s.x0 - 260; hoy = s.x1 + 60; }
+    let lav = Math.max(FRONT, this.fra - 260), hoy = Infinity; this.sperret = null; const tomt = s.rader.find(r => !r.vokst);
+    if (jobb) { lav = s.x0 - 330; hoy = Math.min(s.x1 + 170, ...s.doer.filter(d => d.haug > 0).map(d => d.x + 210)); }      // ingen kan kjøre forbi en full do
+    if (this.fase === "aker" || this.fase === "fest") { lav = s.x0 - 260; hoy = tomt ? tomt.x - 230 : s.x1 + 60; }      // eller forbi jord som ikke har fått bæsj
+    if (b.v > 0 && hoy < Infinity) b.v = Math.min(b.v, Math.sqrt(1520 * Math.max(0, hoy - b.x)) + 8);      // bremser mykt
     for (const h of this.hindre) if (!h.borte && h.x > b.x && b.x + FRONT > h.x - h.r) { hoy = Math.min(hoy, h.x - h.r - FRONT); this.sperret = h; }
     if (b.x < lav) { b.x = lav; b.v = Math.max(0, b.v); } if (b.x > hoy) { if (b.v > 130) { b.rist = .2; this.si("dult", b.x + FRONT, 600); } b.x = Math.max(hoy, b.x - 900 * dt); b.v = Math.min(0, b.v); }
     b.hjul += b.v * dt / 40;
@@ -76,7 +78,7 @@ class Tur {
     if (this.fase === "hurra" && this.faseT > 1.6) this.neste();
     for (const p of this.steder) for (const r of p.rader) if (r.vokst && !r.moden && this.t - r.vokst > 1.1) { r.moden = this.t; this.si("moden", r.x, HUS - 60); }
     if (this.fase === "aker" && s.rader.every(r => r.moden && this.t - r.moden > .4)) { this.bytt("fest"); this.si("fest", (s.x0 + s.x1) / 2, 300); }
-    if (this.fase === "fest" && (b.x > s.x1 + 40 || this.faseT > 14)) this.neste();
+    if (this.fase === "fest" && (this.faseT > 4 && b.x > s.x1 + 40 || this.faseT > 14)) this.neste();
   }
 
   /* Hvilken knapp som hjelper akkurat nå */

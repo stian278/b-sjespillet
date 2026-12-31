@@ -54,14 +54,15 @@ function tegnBil(c, v, B) {
   const b = v.bil, t = v.t, S = BILSKALA * 64, gaar = Math.abs(b.v) > 25, x = b.x + (b.rist ? Math.sin(t * 70) * 4 : 0), hum = gaar ? Math.sin(t * 19) * 1.8 : Math.sin(t * 2.6) * .8 + (v.suger ? Math.sin(t * 40) * 1.4 : 0), y = VEI + hum;
   c.fillStyle = "rgba(58,34,24,.26)"; c.beginPath(); c.ellipse(x, VEI + 4, 184, 13, 0, 0, 7); c.fill();
   if (b.last > .02 || b.tipp) { const k = .22 + .78 * Math.sqrt(b.last); if (b.last > .01) bilde(c, "last", x - 1.12 * S, y - 1.2 * S - b.tipp * 14, { sx: .93, sy: k * (1 + (gaar ? Math.sin(t * 15) * .02 : 0)), rot: -b.tipp * .1 + (b.tipp ? Math.sin(t * 30) * .02 : 0) }); }
+  // slangen går ut av baksiden på førerhuset. Den tegnes før bilen, så festet ligger bak førerhuset. Når den ikke er i bruk, står koppen på lasteplanet
+  const fx = x + 48, fy = y - 1.98 * S, d = B.siste, k = d ? .32 + .68 * d.haug : 1, u = B.ut * B.ut * (3 - 2 * B.ut), hx = x - 34, hy = y - 1.3 * S - b.last * 26, mx = d ? d.x : hx, my = d ? HUS + 22 - 146 * k : hy, nx = hx + (mx - hx) * u, ny = hy + (my - hy) * u + (v.suger ? Math.sin(t * 38) * 3 : 0), ty = ny - 58;
+  const ax = x - 22 - 40 * u, ay = fy - 34 - 90 * u, bx = nx, by = ty - 52 - 100 * u, P = q => { const p = 1 - q, f = (a, b, c, e) => p * p * p * a + 3 * p * p * q * b + 3 * p * q * q * c + q * q * q * e; return [f(fx, ax, bx, nx), f(fy, ay, by, ty)]; };
+  const slange = () => { c.beginPath(); c.moveTo(fx, fy); c.bezierCurveTo(ax, ay, bx, by, nx, ty); }, buler = r => { if (v.suger) for (let i = 0; i < 4; i++) { const [px, py] = P(1 - (t * 1.5 + i / 4) % 1); c.beginPath(); c.arc(px, py, r, 0, 7); c.fill(); } };
+  c.lineCap = "round"; c.strokeStyle = c.fillStyle = "#33251f"; c.lineWidth = 27; slange(); c.stroke(); buler(20); c.strokeStyle = c.fillStyle = "#a48bcb"; c.lineWidth = 19; slange(); c.stroke(); buler(16);
+  c.lineCap = "butt"; c.setLineDash([4, 13]); c.strokeStyle = "#7d64a8"; slange(); c.stroke(); c.setLineDash([]); bilde(c, "kopp", nx, ny, { sx: .8, sy: .8 * (v.suger ? 1 + Math.sin(t * 38) * .07 : 1) });
+  c.fillStyle = "#6b5a68"; c.strokeStyle = "#33251f"; c.lineWidth = 4; c.beginPath(); c.roundRect(x + 21, fy - 19, 22, 36, 6); c.fill(); c.stroke();
   bilde(c, "bil", x, y, { sx: BILSKALA }); for (const hx of [-1.65, 1.85]) bilde(c, "hjul", x + hx * S, VEI - .62 * S, { sx: BILSKALA, rot: b.hjul });
   if (v.tuter) for (let i = 0; i < 3; i++) { const u = 1 - v.tuter * 2; c.strokeStyle = `rgba(51,37,31,${.75 * (1 - u)})`; c.lineWidth = 6; c.lineCap = "round"; c.beginPath(); c.arc(x + 176, VEI - 92, 26 + i * 20 + u * 26, -.6, .6); c.stroke(); }
-  // slangen: fra bak førerhuset og bort til doen
-  const fx = x + 22, fy = y - 2.35 * S, d = B.siste, k = d ? .32 + .68 * d.haug : 1, u = B.ut * B.ut * (3 - 2 * B.ut), hx = fx - 58, hy = fy + 26, mx = d ? d.x : hx, my = d ? HUS + 22 - 146 * k : hy, nx = hx + (mx - hx) * u, ny = hy + (my - hy) * u + (v.suger ? Math.sin(t * 38) * 3 : 0), cx = (fx + nx) / 2, cy = Math.min(fy, ny - 74) - 60 - 40 * u, P = q => [(1 - q) ** 2 * fx + 2 * q * (1 - q) * cx + q * q * nx, (1 - q) ** 2 * fy + 2 * q * (1 - q) * cy + q * q * (ny - 74 * .8)];
-  const slange = () => { c.beginPath(); c.moveTo(fx, fy); c.quadraticCurveTo(cx, cy, nx, ny - 74 * .8); }; c.lineCap = "round"; c.strokeStyle = "#33251f"; c.lineWidth = 27; slange(); c.stroke();
-  if (v.suger) { c.fillStyle = "#33251f"; for (let i = 0; i < 4; i++) { const [px, py] = P(1 - (t * 1.5 + i / 4) % 1); c.beginPath(); c.arc(px, py, 20, 0, 7); c.fill(); } }
-  c.strokeStyle = "#a48bcb"; c.lineWidth = 19; slange(); c.stroke(); if (v.suger) { c.fillStyle = "#a48bcb"; for (let i = 0; i < 4; i++) { const [px, py] = P(1 - (t * 1.5 + i / 4) % 1); c.beginPath(); c.arc(px, py, 16, 0, 7); c.fill(); } }
-  c.lineCap = "butt"; c.setLineDash([4, 13]); c.strokeStyle = "#7d64a8"; c.lineWidth = 19; slange(); c.stroke(); c.setLineDash([]); bilde(c, "kopp", nx, ny, { sx: .8, sy: .8 * (v.suger ? 1 + Math.sin(t * 38) * .07 : 1) });
 }
 
 const Bil = {

@@ -6,7 +6,7 @@ function kjor(velg, runder, maks, n) {
   const v = new Tur(frø(n * 77 + 5)), tider = [], tell = {}; let forrige = 0, ugyldig = 0, venter = 0, lengst = 0;
   while (v.runde < runder && v.t < maks) {
     const nr = v.nr, inn = velg(v); v.steg(1 / 120, inn); for (const e of v.hendelser.splice(0)) tell[e.hva] = (tell[e.hva] || 0) + 1; if (v.nr !== nr) { tider.push(v.t - forrige); forrige = v.t; }
-    if (!isFinite(v.bil.x + v.bil.v) || v.bil.last < 0 || v.bil.last > 1) ugyldig++; venter = v.hint() ? 0 : venter + 1 / 120; lengst = Math.max(lengst, venter);
+    if (['jobb', 'aker', 'fest'].includes(v.fase) && v.bil.x > v.her.x1 + 175) ugyldig++; if (!isFinite(v.bil.x + v.bil.v) || v.bil.last < 0 || v.bil.last > 1) ugyldig++; venter = v.hint() ? 0 : venter + 1 / 120; lengst = Math.max(lengst, venter);
     if (v.fase === 'kjor' && v.her.doer.some(d => v.hindre.some(h => !h.borte && Math.abs(h.x - d.x) < 200))) ugyldig++;
   }
   return { v, tider, tell, ugyldig, lengst };
@@ -22,5 +22,12 @@ function kjor(velg, runder, maks, n) {
 }
 { const q = kjor(() => ({}), 1, 60, 1); sjekk(q.v.bil.x === 330 && !q.ugyldig && !Object.keys(q.tell).length, 'ingen knapper: bilen står i ro, og ingenting skjer'); }
 { const q = kjor(() => ({ h: true, stor: true }), 2, 900, 2); console.log('     holder høyre og den store inne: runde', q.v.runde, 'sted', q.v.nr, q.v.fase, 'etter', q.v.t.toFixed(0), 's'); sjekk(q.v.runde === 2 && !q.ugyldig, 'holder alt inne: kommer gjennom to runder'); }
+{
+  // ingen kommer forbi stedene uten å gjøre jobben, og festen vises alltid
+  const v = new Tur(frø(9)); let forbi = 0, fest = 0, kort = 0; while (v.runde < 2 && v.t < 600) {
+    const vent = v.fase === 'jobb' || v.fase === 'aker', stopp = vent && v.faseT < 6, f = v.fase, s = v.her, T = v.faseT; v.steg(1 / 120, { h: true, stor: !stopp }); v.hendelser.length = 0;
+    if (stopp && f === 'aker' && v.bil.x + 172 > s.rader[0].x) forbi++; if (stopp && f === 'jobb' && v.bil.x > s.doer[0].x + 215) forbi++; if (f === 'fest' && v.fase !== 'fest') { fest++; if (T < 3.9) kort++; }
+  } sjekk(v.runde === 2 && !forbi && fest === 2 && !kort, `holder bare høyre: venter ved hver do og ved åkeren, og festen vises hver gang (${fest})`);
+}
 { const q = kjor(v => ({ v: true, stor: v.t % 1 < .5 }), 1, 60, 3); sjekk(q.v.bil.x >= 172 && !q.ugyldig, 'bare bakover: stopper ved starten'); }
 process.exit(feil ? 1 : 0);
