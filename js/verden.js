@@ -17,7 +17,7 @@ class Verden {
   si(hva, x = this.h.x, y = this.h.y - 60) { this.hendelser.push({ hva, x, y }); }
 
   steg(dt, inn) {
-    this.t += dt; this.faseT += dt; const h = this.h, trykk = inn.hopp && !this.forrige; this.forrige = inn.hopp;
+    this.t += dt; this.faseT += dt; const h = this.h, trykk = inn.hopp && !this.forrige, dykk = inn.ned && !this.forrigeNed; this.forrige = inn.hopp; this.forrigeNed = inn.ned;
     h.landT = Math.max(0, h.landT - dt); h.prompT = Math.max(0, h.prompT - dt); h.au = Math.max(0, h.au - dt);
     for (const b of this.basiller) if (!b.borte) b.x = b.x0 + Math.sin(this.t * 55 / Math.max(30, b.vandre) + b.x0) * b.vandre;
     for (const g of this.gjedder) { const f = this.t * g.fart / g.vandre + g.x0; g.x = g.x0 + Math.sin(f) * g.vandre; g.retn = Math.cos(f) > 0 ? 1 : -1; }
@@ -41,7 +41,7 @@ class Verden {
       if (this.faseT > 2.3 && !this.ferdig) { this.ferdig = true; this.si("ferdig"); } return;
     }
     const v = h.au > .75 ? 0 : (inn.h ? 1 : 0) - (inn.v ? 1 : 0); if (v) { h.retn = v; h.stille = 0; } else h.stille += dt;
-    this.verden === "hav" ? this.svom(dt, v, inn.hopp, trykk) : this.lop(dt, v, inn.hopp, trykk);
+    this.verden === "hav" ? this.svom(dt, v, (inn.ned ? 1 : 0) - (inn.hopp ? 1 : 0), trykk, dykk) : this.lop(dt, v, inn.hopp, trykk);
     this.mott();
   }
 
@@ -71,9 +71,9 @@ class Verden {
     if (h.y > 800) { this.si("plask", h.x, 750); this.fra = { x: h.x, y: h.y }; this.fase = "boble"; this.faseT = 0; h.paa = null; }
   }
 
-  svom(dt, v, holder, trykk) {
-    const h = this.h, b = Math.exp(-2.4 * dt); h.vx = (h.vx + v * 900 * dt) * b; h.vy = (h.vy + (holder ? -960 : 260) * dt) * b; if (this.iVind(h.y)) h.vy -= 1500 * dt; h.gaa += (60 + Math.hypot(h.vx, h.vy) * .8) * dt; h.paa = null;
-    if (trykk) { h.vy -= 130; h.prompT = .2; this.si("svom", h.x - h.retn * 45, h.y); }
+  svom(dt, v, loddrett, trykk, dykk) {      // loddrett: -1 er opp, 1 er ned, og 0 synker sakte
+    const h = this.h, b = Math.exp(-2.4 * dt); h.vx = (h.vx + v * 900 * dt) * b; h.vy = (h.vy + (loddrett ? loddrett * 960 : 260) * dt) * b; if (this.iVind(h.y)) h.vy -= 1500 * dt; h.gaa += (60 + Math.hypot(h.vx, h.vy) * .8) * dt; h.paa = null;
+    if (trykk || dykk) { h.vy += trykk ? -130 : 130; h.prompT = .2; this.si("svom", h.x - h.retn * 45, h.y); }
     const R = 44; h.x += h.vx * dt; h.y += h.vy * dt;     // y er midten av helten i havet
     if (h.x < 70) { h.x = 70; h.vx = 0; } if (h.x > this.lengde - 70) { h.x = this.lengde - 70; h.vx = 0; }
     if (h.y < 175) { h.y = 175; h.vy = 0; } if (h.y > 735) { h.y = 735; h.vy = 0; }

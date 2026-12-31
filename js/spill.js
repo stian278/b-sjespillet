@@ -1,18 +1,34 @@
 /* ============================================================
    Selve spillingen: knapper, kamera, lyd og småbiter som flyr
    ============================================================ */
+/* Åpnet fra Hjem-skjermen sier iPaden at siden er litt lavere enn skjermen, og da ble det en hvit stripe nederst.
+   Er bredden lik skjermens og det bare mangler litt i høyden, fyller spillet resten. Knappene blir stående over stripen. */
+const Skjerm = {
+  h: innerHeight,
+  mal() {
+    const b = innerWidth, h = innerHeight, kort = Math.min(screen.width, screen.height), lang = Math.max(screen.width, screen.height), rest = (b > h ? kort : lang) - h;
+    const mangler = navigator.standalone && Math.abs(b - (b > h ? lang : kort)) < 2 && rest > 0 && rest <= 100 ? rest : 0;
+    this.h = h + mangler; const s = document.documentElement.style; if (mangler) { s.setProperty("--rest", mangler + "px"); s.setProperty("--hoyde", this.h + "px"); s.setProperty("--side", this.h + "px"); } else for (const n of ["--rest", "--hoyde", "--side"]) s.removeProperty(n);
+  },
+};
+Skjerm.mal(); addEventListener("resize", () => Skjerm.mal());      // må stå før spillene, som bruker høyden når de selv får beskjed
+addEventListener("orientationchange", () => { for (const ms of [300, 1000]) setTimeout(() => dispatchEvent(new Event("resize")), ms); });      // målene er ikke alltid klare med en gang iPaden snus
+
+/* Fargen helt nederst i hver bane, bak bildet */
+const UNDER = { jord: "#a4d4df", hav: "#e0cea5", luft: "#e7ebe8", natt: "#a5b0d2", gaard: "#9d7756", skog: "#9ac7b6", orken: "#eccd90" };
+
 const Spill = {
-  v: null, nr: 0, K: 0, V: { b: 1180, h: 820, s: 1 }, korn: [], inn: { v: false, h: false, hopp: false }, gaar: false, rest: 0, sist: 0, fulle: 0, okt: 0,
+  v: null, nr: 0, K: 0, V: { b: 1180, h: 820, s: 1 }, korn: [], inn: { v: false, h: false, hopp: false, ned: false }, gaar: false, rest: 0, sist: 0, fulle: 0, okt: 0,
 
   storrelse() {
-    const b = innerWidth, h = innerHeight, s = Math.min(h / 820, b / 900), d = Math.min(2, devicePixelRatio || 1), l = $("#lerret"); this.V = { b: b / s, h: h / s, s: s * d };
+    const b = innerWidth, h = Skjerm.h, s = Math.min(h / 820, b / 900), d = Math.min(2, devicePixelRatio || 1), l = $("#lerret"); this.V = { b: b / s, h: h / s, s: s * d };
     if (l.width !== Math.round(b * d) || l.height !== Math.round(h * d)) { l.width = Math.round(b * d); l.height = Math.round(h * d); } document.documentElement.style.setProperty("--u", s + "px"); if (this.v && !this.gaar) this.tegn();
   },
   start(nr) {
-    this.nr = nr; this.v = new Verden(BANER[nr].lag()); this.K = 0; this.korn = []; this.fulle = 0; this.slipp(); this.teller(); $("#ferdig").hidden = true; this.gaar = true; Lyd.klipp = false; this.sist = 0; this.rest = 0; this.storrelse(); Lyd.lest?.then(() => { if (this.gaar && this.nr === nr) Lyd.si("baesj", { om: .25 }); }); const o = ++this.okt; requestAnimationFrame(t => this.bilde(t, o));
+    this.nr = nr; this.v = new Verden(BANER[nr].lag()); this.K = 0; this.korn = []; this.fulle = 0; this.slipp(); this.teller(); $("#ferdig").hidden = true; $("#knapp-ned").hidden = this.v.verden !== "hav"; document.documentElement.style.setProperty("--under", UNDER[this.v.natt ? "natt" : this.v.verden]); this.gaar = true; Lyd.klipp = false; this.sist = 0; this.rest = 0; this.storrelse(); Lyd.lest?.then(() => { if (this.gaar && this.nr === nr) Lyd.si("baesj", { om: .25 }); }); const o = ++this.okt; requestAnimationFrame(t => this.bilde(t, o));
   },
   stopp() { this.gaar = false; Lyd.klipp = true; this.slipp(); },
-  slipp() { Object.assign(this.inn, { v: false, h: false, hopp: false }); fingre.clear(); taster.clear(); for (const k of document.querySelectorAll("#styring button")) k.classList.remove("nede"); },
+  slipp() { Object.assign(this.inn, { v: false, h: false, hopp: false, ned: false }); fingre.clear(); taster.clear(); for (const k of document.querySelectorAll("#styring button")) k.classList.remove("nede"); },
 
   bilde(t, okt) {
     if (!this.gaar || okt !== this.okt) return; const dt = this.sist ? Math.min(.05, (t - this.sist) / 1000) : 0; this.sist = t; this.rest += dt;
@@ -52,8 +68,8 @@ const Spill = {
 };
 
 /* ---------- Fingre og taster. En finger kan gli fra den ene knappen til den andre ---------- */
-const fingre = new Map(), taster = new Set(), TAST = { ArrowLeft: "v", KeyA: "v", ArrowRight: "h", KeyD: "h", ArrowUp: "hopp", Space: "hopp", KeyW: "hopp" };
-function lesInn() { const alle = new Set([...fingre.values(), ...taster]); for (const k of ["v", "h", "hopp"]) { Spill.inn[k] = alle.has(k); $("#knapp-" + k).classList.toggle("nede", alle.has(k)); } }
+const fingre = new Map(), taster = new Set(), TAST = { ArrowLeft: "v", KeyA: "v", ArrowRight: "h", KeyD: "h", ArrowUp: "hopp", Space: "hopp", KeyW: "hopp", ArrowDown: "ned", KeyS: "ned" };
+function lesInn() { const alle = new Set([...fingre.values(), ...taster]); for (const k of ["v", "h", "hopp", "ned"]) { Spill.inn[k] = alle.has(k); $("#knapp-" + k).classList.toggle("nede", alle.has(k)); } }
 /* Knappen fingeren er på, eller like ved. Små fingre treffer sjelden midt på */
 const naerKnapp = (hvor, e) => { let best = 1.4, k; for (const b of document.querySelectorAll(hvor + " button")) { if (b.hidden) continue; const r = b.getBoundingClientRect(), d = Math.hypot(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2) / (r.width / 2); if (r.width && d < best) { best = d; k = b; } } return k; };
 const knappUnder = e => naerKnapp("#styring", e)?.dataset.k;

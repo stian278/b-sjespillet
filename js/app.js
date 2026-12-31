@@ -2,7 +2,7 @@
    Startsiden, banevalget, voksenhjørnet og oppdatering
    ============================================================ */
 
-const VERSJON = 6;      // økes med én i hver commit, og vises i «For voksne»
+const VERSJON = 7;      // økes med én i hver commit, og vises i «For voksne»
 
 const T = { klart: {}, stille: false }; try { Object.assign(T, JSON.parse(localStorage.getItem("baesjespillet") || "{}")); } catch { }
 if (Array.isArray(T.klart)) T.klart = Object.fromEntries(["jord1", "hav1", "jord2", "hav2"].map((id, i) => [id, T.klart[i]]).filter(([, a]) => a != null)); if (!T.klart || typeof T.klart !== "object") T.klart = {};      // versjon 1 lagret de fire banene i en liste
@@ -15,6 +15,7 @@ const MAIS = '<path d="M50 10c22 0 32 16 30 36-2 24-16 44-30 44S22 70 20 46C18 2
 const TEGN = {
   hjem: '<path d="M50 12 14 42h8v44h56V42h8z" fill="#fffaf2"/><path d="M42 86V56h16v30z" fill="#a98bd8"/><path d="M50 50c-3-4-8-5-8-9 0-5 6-5 8-1 2-4 8-4 8 1 0 4-5 5-8 9z" fill="#a98bd8"/>',
   v: '<path d="M60 20 26 50l34 30z" fill="#fffaf2" stroke="#fffaf2" stroke-width="10" stroke-linejoin="round"/>', h: '<path d="M40 20l34 30-34 30z" fill="#fffaf2" stroke="#fffaf2" stroke-width="10" stroke-linejoin="round"/>',
+  ned: '<path d="M20 40l30 34 30-34z" fill="#fffaf2" stroke="#fffaf2" stroke-width="10" stroke-linejoin="round"/>',
   hopp: '<path d="M50 10 24 40h15v18h22V40h15z" fill="#fffaf2" stroke="#fffaf2" stroke-width="7" stroke-linejoin="round"/><g fill="#e4f27a"><circle cx="34" cy="78" r="11"/><circle cx="52" cy="82" r="13"/><circle cx="68" cy="76" r="9"/></g>',
   igjen: '<path d="M76 34A32 32 0 1 0 82 56" fill="none" stroke="#fffaf2" stroke-width="11" stroke-linecap="round"/><path d="M84 14v28H56z" fill="#fffaf2" stroke="#fffaf2" stroke-width="5" stroke-linejoin="round"/>',
   lyd: '<path d="M14 38h16l22-18v60L30 62H14z" fill="#fffaf2"/><path d="M66 36q12 14 0 28M80 26q22 24 0 48" fill="none" stroke="#fffaf2" stroke-width="8" stroke-linecap="round"/>',

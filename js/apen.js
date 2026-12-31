@@ -23,7 +23,7 @@ const Apen = (() => {
   const PLUMPER = '<path d="M46 8h9v46h-9z" fill="#c98d4a" stroke="#33251f" stroke-width="4"/><path d="M22 84c0-22 10-34 28-34s28 12 28 34z" fill="#e8483f" stroke="#33251f" stroke-width="4"/><path d="M16 82h68v9H16z" fill="#c23a34" stroke="#33251f" stroke-width="4"/>';
 
   function storrelse() {
-    const l = lerret(), d = Math.min(tetthet, devicePixelRatio || 1), b = Math.max(1, Math.round(innerWidth * d)), h = Math.max(1, Math.round(innerHeight * d)); if (l.width !== b || l.height !== h) { l.width = b; l.height = h; }
+    const l = lerret(), d = Math.min(tetthet, devicePixelRatio || 1), b = Math.max(1, Math.round(innerWidth * d)), h = Math.max(1, Math.round(Skjerm.h * d)); if (l.width !== b || l.height !== h) { l.width = b; l.height = h; }
   }
   function lagre() { if (!r) return; r.lagre = false; lagret = tid; try { localStorage.setItem(NOKKEL, JSON.stringify(r.tilLagring())); } catch { } }
   function nullstill() { r = null; klar = false; try { localStorage.removeItem(NOKKEL); } catch { } }
@@ -122,7 +122,7 @@ const Apen = (() => {
     const k = knapper.get(e.pointerId); if (k) { knapper.delete(e.pointerId); if (![...knapper.values()].includes(k)) $(`#v-styring [data-k="${k}"]`).classList.remove("nede"); } const f = dra.get(e.pointerId); dra.delete(e.pointerId); if (spak.id === e.pointerId) { spak.id = null; spak.dx = spak.dy = 0; visSpak(); }
     if (f && gaar && n === "pointerup" && !f.brukt && performance.now() - f.t < 320 && stille(f)) trykk(f, f.gaar);      // gåfingeren koser, men bygger ikke
   });
-  const stille = f => Math.hypot(f.x - f.x0, f.y - f.y0) < 14, trykk = (f, bareDyr) => r.trykk(syn, Tegn3d.straale(f.x / innerWidth, f.y / innerHeight), bareDyr);
+  const stille = f => Math.hypot(f.x - f.x0, f.y - f.y0) < 14, trykk = (f, bareDyr) => r.trykk(syn, Tegn3d.straale(f.x / innerWidth, f.y / Skjerm.h), bareDyr);
   flate.addEventListener("wheel", e => { avst = Math.max(5, Math.min(18, avst + e.deltaY * .01)); }, { passive: true });
   const TASTER = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "KeyE", "Enter", "KeyQ", "Backspace"];
   addEventListener("keydown", e => { if (!gaar) return; const n = ["Digit1", "Digit2", "Digit3", "Digit4"].indexOf(e.code); if (n >= 0 && r.lager[n]) { r.valgt = n; return; } if (!TASTER.includes(e.code) || (e.code === "Enter" && e.target.closest?.(".hjemknapp"))) return; e.preventDefault(); Lyd.start(); taster.add(e.code); }); addEventListener("keyup", e => taster.delete(e.code));
