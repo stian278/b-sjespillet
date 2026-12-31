@@ -1,7 +1,7 @@
 {
   "name": "Bæsjespillet",
   "short_name": "Bæsjespillet",
-  "description": "Et hoppespill om en bæsj som skal hjem til do.",
+  "description": "To spill om en bæsj: et hoppespill og en åpen klosseverden.",
   "lang": "nb",
   "id": "./",
   "start_url": "./",

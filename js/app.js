@@ -2,7 +2,7 @@
    Startsiden, banevalget, voksenhjørnet og oppdatering
    ============================================================ */
 
-const VERSJON = 4;      // økes med én i hver commit, og vises i «For voksne»
+const VERSJON = 5;      // økes med én i hver commit, og vises i «For voksne»
 
 const T = { klart: {}, stille: false }; try { Object.assign(T, JSON.parse(localStorage.getItem("baesjespillet") || "{}")); } catch { }
 if (Array.isArray(T.klart)) T.klart = Object.fromEntries(["jord1", "hav1", "jord2", "hav2"].map((id, i) => [id, T.klart[i]]).filter(([, a]) => a != null)); if (!T.klart || typeof T.klart !== "object") T.klart = {};      // versjon 1 lagret de fire banene i en liste
@@ -44,7 +44,7 @@ const DOR = '<path d="M0 0h100v100H0z" fill="#c9573f"/><path d="M20 0v100M40 0v1
 const erKlart = i => T.klart[BANER[i].id] != null, apen = i => i === 0 || erKlart(i) || erKlart(i - 1) || T.apne.includes(BANER[i].id);
 let klar = false, venter = false, nyApen = -1;      // nyApen er banen som nettopp ble låst opp
 function kart() {
-  if (!klar) { venter = true; return; } Spill.stopp(); const neste = BANER.findIndex((_, i) => apen(i) && !erKlart(i));
+  if (!klar) { venter = true; return; } if (Spill.gaar && Spill.v.fase === "mal") husk(); Spill.stopp(); Lyd.ti(); const neste = BANER.findIndex((_, i) => apen(i) && !erKlart(i));
   $("#vinduer").innerHTML = BANER.map((_, i) => { const a = apen(i), dor = !a || i === nyApen; return `<button class="vindu${i === neste ? " neste" : ""}${a ? "" : " last"}${i === nyApen ? " apnes" : ""}" aria-label="Bane ${i + 1}${a ? "" : ", stengt"}"><canvas width="400" height="400"></canvas>${dor ? `<span class="dor">${svg(DOR)}</span>` : ""}<span class="merke">${erKlart(i) ? femMais() : ""}</span></button>`; }).join("");
   document.querySelectorAll(".vindu").forEach((el, i) => {
     if (!apen(i)) return el.addEventListener("click", () => { Lyd.start(); Lyd.dunk(); el.classList.remove("rister"); void el.offsetWidth; el.classList.add("rister"); });
@@ -58,8 +58,10 @@ function kart() {
 function spill(i) { vis("spill"); Spill.start(i); }
 
 /* ---------- Banen er klart ---------- */
+/* Den som har nådd do, har klart banen, også om noen trykker på hjem før det er skylt ned */
+function husk() { const v = Spill.v, andel = v.maisTatt / v.maisAlle, id = BANER[Spill.nr].id, neste = Spill.nr + 1; if (neste < BANER.length && !apen(neste)) nyApen = neste; T.klart[id] = Math.max(T.klart[id] || 0, andel); lagre(); return andel; }
 function ferdig() {
-  Spill.stopp(); const v = Spill.v, andel = v.maisTatt / v.maisAlle; { const id = BANER[Spill.nr].id, neste = Spill.nr + 1; if (neste < BANER.length && !apen(neste)) nyApen = neste; T.klart[id] = Math.max(T.klart[id] || 0, andel); } lagre(); Lyd.jubel();
+  Spill.stopp(); const andel = husk(); Lyd.jubel();
   $("#ferdigkorn").innerHTML = femMais(); document.querySelectorAll("#ferdigkorn .korn").forEach((k, j) => { k.style.setProperty("--fyll", Math.max(0, Math.min(1, andel * 5 - j))); k.style.setProperty("--i", j); });
   $("#ferdig").hidden = false;
   setTimeout(() => { if (!$("#ferdig").hidden) $("#videre").focus({ preventScroll: true }); }, 1200);      // venter, så den som fortsatt holder mellomrom inne, ikke hopper rett videre
@@ -76,12 +78,12 @@ document.querySelectorAll(".tilhjem").forEach(el => el.addEventListener("click",
   k.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !e.repeat) hold(); }); k.addEventListener("keyup", slipp);
 }
 function apneVoksen() {
-  const sw = navigator.serviceWorker?.controller; $("#versjon").textContent = `Du har versjon ${VERSJON}.`; $("#hent").hidden = !sw; $("#nullstill").textContent = "Nullstill banene"; vis("voksen");
+  const sw = navigator.serviceWorker?.controller; $("#versjon").textContent = `Du har versjon ${VERSJON}.`; $("#hent").hidden = !sw; $("#nullstill").textContent = "Nullstill banene"; $("#nullstillverden").textContent = "Nullstill verdenen"; Lyd.ti(); vis("voksen");
 }
 let sikker = 0;
-$("#nullstill").addEventListener("click", e => { if (Date.now() - sikker > 4000) { sikker = Date.now(); e.target.textContent = "Trykk en gang til for å nullstille"; setTimeout(() => { e.target.textContent = "Nullstill banene"; }, 4000); return; } sikker = 0; T.klart = {}; T.apne = []; lagre(); e.target.textContent = "Banene er nullstilt"; });
+$("#nullstill").addEventListener("click", e => { if (Date.now() - sikker > 4000) { sikker = Date.now(); e.target.textContent = "Trykk en gang til for å nullstille"; setTimeout(() => { if (sikker) e.target.textContent = "Nullstill banene"; }, 4000); return; } sikker = 0; T.klart = {}; T.apne = []; lagre(); e.target.textContent = "Banene er nullstilt"; });
 {
-  let sikker = 0; $("#nullstillverden").addEventListener("click", e => { const k = e.target; if (Date.now() - sikker > 4000) { sikker = Date.now(); k.textContent = "Trykk en gang til for å nullstille"; setTimeout(() => { if (Date.now() - sikker >= 4000) k.textContent = "Nullstill verdenen"; }, 4100); return; } sikker = 0; Apen.nullstill(); k.textContent = "Verdenen er som ny"; });
+  let sikker = 0; $("#nullstillverden").addEventListener("click", e => { const k = e.target; if (Date.now() - sikker > 4000) { sikker = Date.now(); k.textContent = "Trykk en gang til for å nullstille"; setTimeout(() => { if (sikker) k.textContent = "Nullstill verdenen"; }, 4000); return; } sikker = 0; Apen.nullstill(); k.textContent = "Verdenen er som ny"; });
 }
 $("#hent").addEventListener("click", () => { $("#hent").disabled = true; $("#versjon").textContent = "Ser etter ny versjon …"; navigator.serviceWorker.controller.postMessage("hent"); });
 

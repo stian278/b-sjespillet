@@ -169,10 +169,10 @@ const Klosser = (() => {
     plump() { const f = this.foran(); if (this.h.bil || !f) return; for (let y = Math.floor(this.h.y) + 7; y >= Math.floor(this.h.y) - 2; y--) if (this.kanplumpe(f.x, y, f.z)) return this.sug(f.x, y, f.z); this.si("plump"); }
 
     /* ---------- Trykk rett på noe i verden. o er øyet, d er retningen ---------- */
-    trykk(o, d) {
+    trykk(o, d, bareDyr = false) {
       const naer = (e, r, opp) => { const x = e.x - o[0], y = e.y + opp - o[1], z = e.z - o[2], u = x * d[0] + y * d[1] + z * d[2]; return u > 0 && Math.hypot(x - d[0] * u, y - d[1] * u, z - d[2] * u) < r ? u : 1e9; };
       let best = 1e9, hvem = null; for (const e of this.dyr) { const u = naer(e, e.r + .5, e.hoy * .5); if (u < best) { best = u; hvem = e; } } const ub = naer(this.bil, 1.7, 1), treff = this.straale(o, d, 34);
-      if (hvem && best < (treff ? treff.u + 1 : 40)) return this.kos(hvem); if (ub < (treff ? treff.u + 1 : 40)) { if (this.kan() === "kjor" || this.h.bil) this.gjor(); else this.si("tut", this.bil.x, this.bil.y + 2, this.bil.z); return; }
+      if (hvem && best < (treff ? treff.u + 1 : 40)) { this.kos(hvem); return true; } if (bareDyr) return false; if (ub < (treff ? treff.u + 1 : 40)) { if (this.kan() === "kjor" || this.h.bil) this.gjor(); else this.si("tut", this.bil.x, this.bil.y + 2, this.bil.z); return; }
       if (this.h.bil || !treff || Math.hypot(treff.x + .5 - this.h.x, treff.y + .5 - this.h.y, treff.z + .5 - this.h.z) > 10) return; const m = { x: treff.x + treff.n[0], y: treff.y + treff.n[1], z: treff.z + treff.n[2] };
       if (this.ledig(m.x, m.y, m.z)) { const t = this.bruk(); if (t >= 0) this.settned(m, t); }
     }
@@ -183,13 +183,18 @@ const Klosser = (() => {
 
     /* ---------- Dyr og bæsj ---------- */
     haug(slag, x, z, y = this.topp(x, z)) { if (this.hauger.length > 28) this.hauger.shift(); this.hauger.push({ slag, x, y, z, t: this.t, type: DYR[slag].type, n: DYR[slag].n }); }
+    /* Dyra holder seg unna vannet, åkeren og tårnet, og kan ikke dyttes dit heller. Haren får løpe i åkeren */
+    stengt(d, x, z) { return this.topp(x, z, d.y + 2) <= VANN + 1 || (d.slag !== "hare" && inni(x, z, AAKER, .3)) || inni(x, z, TAARN, .8); }
+    skubb(d, dx, dz) { if (this.stengt(d, d.x, d.z) || !this.stengt(d, d.x + dx, d.z + dz)) this.flytt(d, dx, dz); }
     kos(d) { if (d.glad > .2) return; d.glad = 1; d.vent = Math.max(d.vent, 1.6); d.mal = null; this.si("lyd", d.x, d.y + d.hoy, d.z, d.slag); if (this.hauger.filter(q => Math.hypot(q.x - d.x, q.z - d.z) < 7).length < 5) d.mage = .35; }
     lev(d, dt) {
       d.glad = Math.max(0, d.glad - dt); d.mage -= dt; const h = this.h, til = Math.hypot(h.x - d.x, h.z - d.z);
       if (d.mage <= 0) { d.mage = 16 + this.tilfeldig() * 16; if (this.hauger.filter(q => Math.hypot(q.x - d.x, q.z - d.z) < 9).length < 4) { const x = d.x + Math.sin(d.a) * (d.r + .5), z = d.z + Math.cos(d.a) * (d.r + .5), y = this.topp(x, z, d.y + 2); if (y > VANN) { this.haug(d.slag, x, z, y); this.si("baesjet", x, y + .5, z, d.slag); } } }
-      if (d.mal) { const dx = d.mal.x - d.x, dz = d.mal.z - d.z, l = Math.hypot(dx, dz); d.a += vinkel(d.a, Math.atan2(-dx, -dz)) * (1 - Math.exp(-dt * 5)); const s = d.fart * dt, nx = -Math.sin(d.a) * s, nz = -Math.cos(d.a) * s; d.gaa += s; if (l < .4 || this.topp(d.x + nx * 20, d.z + nz * 20, d.y + 2) <= VANN + 1 || inni(d.x + nx * 25, d.z + nz * 25, AAKER, .3) && d.slag !== "hare" || inni(d.x + nx * 25, d.z + nz * 25, TAARN, .8) || !this.flytt(d, nx, nz)) { d.mal = null; d.vent = 1 + this.tilfeldig() * 4; } }
+      // har et dyr likevel havnet et sted det ikke skal være, går det rett hjem. Kommer det seg ikke løs, settes det hjem
+      const ute = this.stengt(d, d.x, d.z); d.ute = ute ? (d.ute || 0) + dt : 0; if (ute) { d.mal = { x: d.hjem.x, z: d.hjem.z }; if (d.ute > 8) { [d.x, d.z] = this.plass(d.hjem.x, d.hjem.z, d.r); d.y = this.bakke(d.x, d.z); d.vy = d.loft = d.ute = 0; d.mal = null; } }
+      if (d.mal) { const dx = d.mal.x - d.x, dz = d.mal.z - d.z, l = Math.hypot(dx, dz); d.a += vinkel(d.a, Math.atan2(-dx, -dz)) * (1 - Math.exp(-dt * 5)); const s = d.fart * dt, nx = -Math.sin(d.a) * s, nz = -Math.cos(d.a) * s; d.gaa += s; if (l < .4 || (!ute && this.stengt(d, d.x + nx * 22, d.z + nz * 22)) || !this.flytt(d, nx, nz)) { d.mal = null; d.vent = 1 + this.tilfeldig() * 4; } }
       else { d.vent -= dt; if (til < 4 && !h.bil) d.a += vinkel(d.a, Math.atan2(-(h.x - d.x), -(h.z - d.z))) * (1 - Math.exp(-dt * 4)); if (d.vent <= 0 && d.hjem) { const v = this.tilfeldig() * 6.28, r = this.tilfeldig() * d.hjem.rom; d.mal = { x: d.hjem.x + Math.cos(v) * r, z: d.hjem.z + Math.sin(v) * r }; } }
-      if (!h.bil && til < d.r + .5 && til > .01 && Math.abs(h.y - d.y) < 1.6) { if (Math.hypot(h.vx, h.vz) > 1) { const s = 3.2 * dt / til; this.flytt(d, (d.x - h.x) * s, (d.z - h.z) * s); d.mal = null; d.vent = Math.max(d.vent, .4); } this.flytt(h, (h.x - d.x) / til * (d.r + .5 - til), (h.z - d.z) / til * (d.r + .5 - til), false); } else if (h.bil && til < d.r + 1.4 && til > .01) this.flytt(d, (d.x - h.x) / til * .2, (d.z - h.z) / til * .2);
+      if (!h.bil && til < d.r + .5 && til > .01 && Math.abs(h.y - d.y) < 1.6) { if (Math.hypot(h.vx, h.vz) > 1) { const s = 3.2 * dt / til; this.skubb(d, (d.x - h.x) * s, (d.z - h.z) * s); d.mal = null; d.vent = Math.max(d.vent, .4); } this.flytt(h, (h.x - d.x) / til * (d.r + .5 - til), (h.z - d.z) / til * (d.r + .5 - til), false); } else if (h.bil && til < d.r + 1.4 && til > .01) this.skubb(d, (d.x - h.x) / til * .2, (d.z - h.z) / til * .2);
       this.fall(d, dt);
     }
     basillsteg(dt) {
@@ -207,13 +212,16 @@ const Klosser = (() => {
       for (const m of this.mais) if (!m.tatt && Math.hypot(m.x - h.x, m.z - h.z) < r + .2 && Math.abs(m.y + .5 - h.y - 1) < 2) { m.tatt = true; this.lagre = true; this.si("mais", m.x, m.y + .5, m.z); if (this.mais.every(m => m.tatt)) { this.krone = true; this.si("krone"); } }
       for (const p of this.planter) { if (p.gjodslet && p.g < 1) { const f = p.g; p.g = Math.min(1, p.g + dt * (p.plukket ? .06 : .5)); if (p.g === 1 && f < 1) this.si("moden", p.x, p.y + .5, p.z); } if (p.g === 1 && !h.bil && Math.hypot(p.x - h.x, p.z - h.z) < .75 && Math.abs(h.y - p.y) < 1.2) { p.g = .25; p.plukket++; this.si("nam", p.x, p.y + .6, p.z); } }
     }
-    /* Det gule merket viser vei til det neste som er lurt å gjøre */
+    /* Det gule merket viser vei til det nærmeste som er lurt å gjøre. Det bytter ikke før noe annet er mye nærmere, så pila ikke hopper fram og tilbake */
     maal() {
-      const h = this.h, naermest = l => l.reduce((b, e) => { const d = Math.hypot(e.x - h.x, e.z - h.z); return !b || d < b.d ? { e, d } : b; }, null)?.e; const har = this.lager.some(n => n > 0);
-      if (!har) { const q = naermest(this.hauger) || naermest(this.dyr); return q && { x: q.x, y: q.y + (q.hoy || .6), z: q.z }; }
-      if (this.taarn.length < TAARNTRINN) return { x: TAARN.x + 3, y: 7.5 + Math.floor(this.taarn.length * PER / 20), z: TAARN.z + 3 }; if (this.planter.some(p => !p.gjodslet)) return { x: AAKER.x + 4, y: 7.6, z: AAKER.z + 2.5 };
-      const m = naermest(this.mais.filter(m => !m.tatt)); return m ? { x: m.x, y: m.y + .9, z: m.z } : null;
+      const h = this.h, l = [], til = q => Math.hypot(q.x - h.x, q.z - h.z), naermest = (alle, n, opp) => { let best = null, d = 1e9; for (const e of alle) { const u = til(e); if (u < d) { d = u; best = e; } } if (best) l.push({ n: n + this.nummer(best), x: best.x, y: best.y + opp(best), z: best.z, d }); };
+      naermest(this.mais.filter(m => !m.tatt), "mais", () => .9);
+      if (!this.lager.some(n => n > 0)) { if (this.hauger.length) naermest(this.hauger, "haug", () => .6); else naermest(this.dyr, "dyr", q => q.hoy); }
+      else { if (this.taarn.length < TAARNTRINN) l.push({ n: "taarn", x: TAARN.x + 3, y: 7.5 + Math.floor(this.taarn.length * PER / 20), z: TAARN.z + 3 }); if (this.planter.some(p => !p.gjodslet)) l.push({ n: "aaker", x: AAKER.x + 4, y: 7.6, z: AAKER.z + 2.5 }); for (const q of l) if (q.d === undefined) q.d = til(q); }
+      if (!l.length) naermest(this.planter.filter(p => p.g === 1), "baer", () => .8);      // er alt gjort, viser den vei til modne jordbær
+      const best = l.reduce((b, q) => !b || q.d < b.d ? q : b, null), forrige = l.find(q => q.n === this.pil), valgt = forrige && best.d > forrige.d * .6 ? forrige : best; this.pil = valgt?.n; return valgt;
     }
+    nummer(e) { if (!e.nr) e.nr = this.tall = (this.tall || 0) + 1; return e.nr; }
     tilLagring() { return { diff: this.diff, lager: this.lager, valgt: this.valgt, mais: this.mais.flatMap((m, i) => m.tatt ? [i] : []), taarn: this.taarn, aaker: this.planter.flatMap((p, i) => p.gjodslet ? [i] : []) }; }
   }
   return { Rike, K, N, H, VANN, BYGG, DYR, START, DO, TAARN, AAKER, TAARNTRINN, TAARNKLOSSER, PER, slump, vinkel, inni };

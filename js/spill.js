@@ -54,8 +54,10 @@ const Spill = {
 /* ---------- Fingre og taster. En finger kan gli fra den ene knappen til den andre ---------- */
 const fingre = new Map(), taster = new Set(), TAST = { ArrowLeft: "v", KeyA: "v", ArrowRight: "h", KeyD: "h", ArrowUp: "hopp", Space: "hopp", KeyW: "hopp" };
 function lesInn() { const alle = new Set([...fingre.values(), ...taster]); for (const k of ["v", "h", "hopp"]) { Spill.inn[k] = alle.has(k); $("#knapp-" + k).classList.toggle("nede", alle.has(k)); } }
-const knappUnder = e => document.elementFromPoint(e.clientX, e.clientY)?.closest("#styring button")?.dataset.k;
-$("#spill").addEventListener("pointerdown", e => { Lyd.start(); const k = knappUnder(e); if (!k) return; e.preventDefault(); fingre.set(e.pointerId, k); lesInn(); });
+/* Knappen fingeren er på, eller like ved. Små fingre treffer sjelden midt på */
+const naerKnapp = (hvor, e) => { let best = 1.4, k; for (const b of document.querySelectorAll(hvor + " button")) { if (b.hidden) continue; const r = b.getBoundingClientRect(), d = Math.hypot(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2) / (r.width / 2); if (r.width && d < best) { best = d; k = b; } } return k; };
+const knappUnder = e => naerKnapp("#styring", e)?.dataset.k;
+$("#spill").addEventListener("pointerdown", e => { Lyd.start(); if (!$("#ferdig").hidden || e.target.closest(".hjemknapp")) return; e.preventDefault(); fingre.set(e.pointerId, knappUnder(e)); lesInn(); });      // en finger utenfor knappene kan gli inn på dem
 addEventListener("pointermove", e => { if (!fingre.has(e.pointerId)) return; const k = knappUnder(e); if (k && k !== fingre.get(e.pointerId)) { fingre.set(e.pointerId, k); lesInn(); } });
 for (const n of ["pointerup", "pointercancel"]) addEventListener(n, e => { if (fingre.delete(e.pointerId)) lesInn(); });
 addEventListener("keydown", e => { const k = TAST[e.code]; if (!k || document.body.dataset.side !== "spill" || !$("#ferdig").hidden) return; e.preventDefault(); Lyd.start(); taster.add(k); lesInn(); });

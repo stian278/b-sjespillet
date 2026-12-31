@@ -6,6 +6,7 @@ const Apen = (() => {
   let r = null, gaar = false, okt = 0, sist = 0, rest = 0, lagret = 0, biter = [], yaw = Math.PI, pitch = .36, avst = 9.5, dist = 9.5, dratt = -9, kikk = null, syn = [0, 0, 0], loft = 0, tid = 0, malinger = [], tetthet = 2, klar = false, vist = "";
   const bakover = v => [Math.sin(yaw) * Math.cos(v), Math.sin(v), Math.cos(yaw) * Math.cos(v)], foranKamera = (e, r0 = 2.4) => {      // det som står rett foran kameraet eller mellom kameraet og bæsjen, vises ikke
     const o = [e.x - syn[0], e.y + .8 - syn[1], e.z - syn[2]], til = [r.h.x - syn[0], r.h.y + 1 - syn[1], r.h.z - syn[2]], l = Math.hypot(...til) || 1, u = (o[0] * til[0] + o[1] * til[1] + o[2] * til[2]) / l;
+    if (r0 === "slor") return !r.h.bil && u > 0 && u < l - .8 && Math.hypot(...o) ** 2 - u * u < 4.4;      // dobilen blir gjennomsiktig når bæsjen står bak den
     return Math.hypot(...o) < r0 || (u > 0 && u < l * .78 && Math.hypot(...o) ** 2 - u * u < (.9 + (e.r || .5)) ** 2);
   };
   const inn = { x: 0, z: 0, hopp: false, handling: false, plumper: false }, spak = { id: null, x: 0, y: 0, dx: 0, dy: 0 }, dra = new Map(), taster = new Set(), knapper = new Map(), lerret = () => $("#rike");
@@ -62,7 +63,7 @@ const Apen = (() => {
       const fart = Math.hypot(h.vx, h.vz), g = h.gaa * 3.1, u = h.paa && !h.bil ? Math.min(1, fart / 4) : 0, luft = !h.paa && !h.vann, vink = h.stille > 2.5 && h.stille % 7 < 2.6, sv = h.bil ? 0 : sin(g) * .8 * u, pust = 1 + sin(tid * 2.6) * .018 + (luft ? Math.max(-.1, Math.min(.14, h.vy * .012)) : 0) + (h.promp ? .1 : 0), y = h.y - h.loft * -1 + (u ? Math.abs(sin(g)) * .07 : 0);
       if (dist > 2.1) leg("helt", p(h.x, y, h.z, h.a + (h.au ? sin(h.au * 24) * .3 : 0), hs / Math.sqrt(pust), h.vann ? .2 : -.05 * u, sin(g) * .07 * u, hs * pust), [null, luft ? drei([-3, 7, 1], -.5) : drei([-3, 7, 1], sv), luft ? drei([4, 7, 1], .7) : drei([4, 7, 1], -sv), drei([-9, 9, 0], -sv * .8, luft ? 1 : vink ? 2.2 + sin(tid * 11) * .45 : 0), drei([9, 9, 0], sv * .8, luft || vink && h.stille > 9 ? -1 : 0), r.krone ? undefined : null].map((d, i) => i === 0 ? undefined : d));
     }
-    { const b = r.bil, hj = drei([0, 5.5, 6.5], -b.hjul / .5), hk = drei([0, 5.5, 38.5], -b.hjul / .5), m = Tegn3d.gang(p(b.x, b.y - b.loft * -1 + (b.fart ? Math.abs(sin(b.hjul * 3)) * .04 : 0), b.z, b.a, .66 * S), p(0, 0, -21)); leg("dobil", m, [undefined, hj, hj, hk, hk], { r: 4 }); }
+    { const b = r.bil, hj = drei([0, 5.5, 6.5], -b.hjul / .5), hk = drei([0, 5.5, 38.5], -b.hjul / .5), m = Tegn3d.gang(p(b.x, b.y - b.loft * -1 + (b.fart ? Math.abs(sin(b.hjul * 3)) * .04 : 0), b.z, b.a, .66 * S), p(0, 0, -21)); leg("dobil", m, [undefined, hj, hj, hk, hk], { r: 4, slor: foranKamera(b, "slor") }); }
     leg("utedo", p(DO.x - 1.875, 7, DO.z, 0, S), null, { r: 12 });
     for (const d of r.dyr) {
       const g = d.gaa * 3.2, gaar = d.mal ? 1 : 0, glad = d.glad ? Math.abs(sin(d.glad * 12)) * .5 : 0, s = .56 * S, y = d.y - d.loft * -1 + glad; if (Math.hypot(d.x - h.x, d.z - h.z) > 60 || foranKamera(d)) continue;
@@ -109,8 +110,8 @@ const Apen = (() => {
   /* ---------- Fingre, mus og taster. Venstre halvdel går, resten snur på kameraet, og et kort trykk tar på det som er der ---------- */
   const flate = $("#apen");
   flate.addEventListener("pointerdown", e => {
-    if (!gaar) return; Lyd.start(); const b = e.target.closest("button"); if (b) { if (b.dataset.k) { e.preventDefault(); knapper.set(e.pointerId, b.dataset.k); b.classList.add("nede"); } else if (b.dataset.i) { r.valgt = +b.dataset.i; r.lagre = true; Lyd.plopp(340); } return; }
-    e.preventDefault(); document.activeElement?.blur?.(); const f = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }; if (e.pointerType !== "mouse" && spak.id === null && e.clientX < innerWidth * .45) { Object.assign(spak, { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }); visSpak(); } dra.set(e.pointerId, f);
+    if (!gaar) return; Lyd.start(); const b = e.target.closest("button") || naerKnapp("#v-styring", e); if (b) { if (b.dataset.k) { e.preventDefault(); knapper.set(e.pointerId, b.dataset.k); b.classList.add("nede"); } else if (b.dataset.i) { r.valgt = +b.dataset.i; r.lagre = true; Lyd.plopp(340); } return; }
+    e.preventDefault(); document.activeElement?.blur?.(); const f = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() }; setTimeout(() => { if (gaar && dra.get(e.pointerId) === f && stille(f)) f.brukt = trykk(f, true); }, 320); if (e.pointerType !== "mouse" && spak.id === null && e.clientX < innerWidth * .45) { Object.assign(spak, { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 }); f.gaar = true; visSpak(); } dra.set(e.pointerId, f);
   });
   addEventListener("pointermove", e => {
     const f = dra.get(e.pointerId); if (!f || !gaar) return; const dx = e.clientX - f.x, dy = e.clientY - f.y; f.x = e.clientX; f.y = e.clientY;
@@ -119,9 +120,9 @@ const Apen = (() => {
   });
   for (const n of ["pointerup", "pointercancel"]) addEventListener(n, e => {
     const k = knapper.get(e.pointerId); if (k) { knapper.delete(e.pointerId); if (![...knapper.values()].includes(k)) $(`#v-styring [data-k="${k}"]`).classList.remove("nede"); } const f = dra.get(e.pointerId); dra.delete(e.pointerId); if (spak.id === e.pointerId) { spak.id = null; spak.dx = spak.dy = 0; visSpak(); }
-    if (f && gaar && n === "pointerup" && performance.now() - f.t < 300 && Math.hypot(f.x - f.x0, f.y - f.y0) < 14) trykk(f.x / innerWidth, f.y / innerHeight);
+    if (f && gaar && n === "pointerup" && !f.brukt && performance.now() - f.t < 320 && stille(f)) trykk(f, f.gaar);      // gåfingeren koser, men bygger ikke
   });
-  const trykk = (x, y) => r.trykk(syn, Tegn3d.straale(x, y));
+  const stille = f => Math.hypot(f.x - f.x0, f.y - f.y0) < 14, trykk = (f, bareDyr) => r.trykk(syn, Tegn3d.straale(f.x / innerWidth, f.y / innerHeight), bareDyr);
   flate.addEventListener("wheel", e => { avst = Math.max(5, Math.min(18, avst + e.deltaY * .01)); }, { passive: true });
   const TASTER = ["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space", "KeyE", "Enter", "KeyQ", "Backspace"];
   addEventListener("keydown", e => { if (!gaar) return; const n = ["Digit1", "Digit2", "Digit3", "Digit4"].indexOf(e.code); if (n >= 0 && r.lager[n]) { r.valgt = n; return; } if (!TASTER.includes(e.code) || (e.code === "Enter" && e.target.closest?.(".hjemknapp"))) return; e.preventDefault(); Lyd.start(); taster.add(e.code); }); addEventListener("keyup", e => taster.delete(e.code));
