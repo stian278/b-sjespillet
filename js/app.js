@@ -2,7 +2,7 @@
    Startsiden, banevalget, voksenhjørnet og oppdatering
    ============================================================ */
 
-const VERSJON = 9;      // økes med én i hver commit, og vises i «For voksne»
+const VERSJON = 10;      // økes med én i hver commit, og vises i «For voksne»
 
 const T = { klart: {}, stille: false }; try { Object.assign(T, JSON.parse(localStorage.getItem("baesjespillet") || "{}")); } catch { }
 if (Array.isArray(T.klart)) T.klart = Object.fromEntries(["jord1", "hav1", "jord2", "hav2"].map((id, i) => [id, T.klart[i]]).filter(([, a]) => a != null)); if (!T.klart || typeof T.klart !== "object") T.klart = {};      // versjon 1 lagret de fire banene i en liste
@@ -31,6 +31,7 @@ let nyVersjon = false;
 function hjem() { if (nyVersjon) return location.reload(); Lyd.ti(); Spill.stopp(); Bil.stopp(); Apen.stopp(); vis("hjem"); }
 function visLyd() { Lyd.settAv(T.stille); const k = $("#lydknapp"); k.innerHTML = svg(TEGN[T.stille ? "stille" : "lyd"]); k.setAttribute("aria-label", T.stille ? "Slå på lyden" : "Slå av lyden"); }
 $("#lydknapp").addEventListener("click", () => { T.stille = !T.stille; lagre(); Lyd.start(); visLyd(); Lyd.promp(.3); });
+$("#tilhylla").hidden = !new URLSearchParams(location.search).has("hylle");      // åpnet fra den felles startsiden
 $("#dor-bane").addEventListener("click", () => { Lyd.start(); Lyd.promp(.4); kart(); });
 /* Bæsjene på startsiden synger når noen trykker på dem. Klossebæsjen har litt mørkere stemme */
 for (const [id, fart] of [["#syng-kloss", .86], ["#syng-leire", 1]]) $(id).addEventListener("click", e => { Lyd.start(); damp(e.currentTarget, 3); Lyd.lest?.then(() => { if (document.body.dataset.side === "hjem") Lyd.si("sang", { fart }); }); });
